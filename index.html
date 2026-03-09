@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetWorth Earth</title>
+  <link href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #070710;
+      color: #e0e0e0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+
+    #map { position: absolute; inset: 0; }
+
+    /* ── Shared panel style ── */
+    .panel {
+      position: absolute;
+      background: rgba(8, 8, 18, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      pointer-events: auto;
+    }
+
+    /* ── Left control panel ── */
+    #panel-left {
+      top: 22px;
+      left: 22px;
+      width: 250px;
+      padding: 18px 18px 14px;
+    }
+
+    #panel-left h1 {
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      font-size: 10px;
+      color: rgba(60, 220, 140, 0.7);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      margin: 14px 0 12px;
+    }
+
+    .section-label {
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .metric-btn {
+      display: block;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.55);
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 5px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      font-family: inherit;
+    }
+
+    .metric-btn:hover {
+      background: rgba(50, 220, 130, 0.07);
+      border-color: rgba(50, 220, 130, 0.2);
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .metric-btn.active {
+      background: rgba(50, 220, 130, 0.11);
+      border-color: rgba(50, 220, 130, 0.38);
+      color: #3ddc8c;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .slider-row label {
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      min-width: 60px;
+    }
+
+    input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 3px;
+      background: rgba(50, 220, 130, 0.18);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #3ddc8c;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(61, 220, 140, 0.5);
+    }
+
+    .slider-val {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.35);
+      min-width: 22px;
+      text-align: right;
+    }
+
+    /* ── Right stats panel ── */
+    #panel-right {
+      top: 22px;
+      right: 22px;
+      width: 210px;
+      padding: 14px 16px;
+    }
+
+    .stat-header {
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.28);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+
+    .stat-key {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.38);
+    }
+
+    .stat-val {
+      font-size: 11px;
+      font-weight: 600;
+      color: #3ddc8c;
+      text-align: right;
+      max-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Legend panel ── */
+    #panel-legend {
+      bottom: 36px;
+      right: 22px;
+      padding: 12px 16px;
+    }
+
+    #legend-metric {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 8px;
+    }
+
+    .legend-gradient {
+      width: 172px;
+      height: 9px;
+      border-radius: 5px;
+      background: linear-gradient(to right,
+        rgb(10, 50, 25),
+        rgb(0, 160, 55),
+        rgb(70, 240, 50),
+        rgb(180, 255, 0),
+        rgb(255, 200, 0)
+      );
+      margin-bottom: 5px;
+    }
+
+    .legend-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Tooltip ── */
+    #tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      background: rgba(5, 5, 14, 0.97);
+      border: 1px solid rgba(61, 220, 140, 0.28);
+      border-radius: 9px;
+      padding: 13px 15px;
+      min-width: 210px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(61, 220, 140, 0.05);
+      z-index: 100;
+    }
+
+    .tt-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 3px 0;
+    }
+
+    .tt-key {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.38);
+      white-space: nowrap;
+    }
+
+    .tt-val {
+      font-size: 11px;
+      font-weight: 500;
+      color: #3ddc8c;
+      text-align: right;
+    }
+
+    .tt-score-bar {
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 2px;
+      margin-top: 9px;
+      overflow: hidden;
+    }
+
+    .tt-score-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(to right, #0a8040, #3ddc8c, #ffd000);
+      transition: width 0.2s;
+    }
+
+    /* ── Attribution ── */
+    #attribution {
+      position: absolute;
+      bottom: 8px;
+      left: 22px;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.18);
+      pointer-events: none;
+      letter-spacing: 0.3px;
+    }
+
+    /* MapLibre control override */
+    .maplibregl-ctrl-group {
+      background: rgba(8, 8, 18, 0.88) !important;
+      border: 1px solid rgba(255,255,255,0.08) !important;
+      backdrop-filter: blur(10px);
+    }
+
+    .maplibregl-ctrl button {
+      background-color: transparent !important;
+    }
+
+    .maplibregl-ctrl button .maplibregl-ctrl-icon {
+      filter: invert(0.7);
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Left: Title + Metric Controls -->
+  <div class="panel" id="panel-left">
+    <h1>NetWorth Earth</h1>
+    <div class="subtitle">US Wealth Density · 2022–2024</div>
+
+    <hr class="divider">
+
+    <div class="section-label">Metric</div>
+    <button class="metric-btn active" data-metric="wealthScore">Composite Wealth Score</button>
+    <button class="metric-btn" data-metric="medianIncome">Median Household Income</button>
+    <button class="metric-btn" data-metric="highEarnerPct">High Earner Density ($200k+)</button>
+    <button class="metric-btn" data-metric="medianHomeValue">Median Home Value</button>
+
+    <hr class="divider">
+
+    <div class="section-label">Elevation Scale</div>
+    <div class="slider-row">
+      <label>Height</label>
+      <input type="range" id="elev-slider" min="5" max="100" value="38">
+      <span class="slider-val" id="elev-val">38</span>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-label">Column Opacity</div>
+    <div class="slider-row">
+      <label>Opacity</label>
+      <input type="range" id="opacity-slider" min="20" max="100" value="82">
+      <span class="slider-val" id="opacity-val">82</span>
+    </div>
+  </div>
+
+  <!-- Right: Overview Stats -->
+  <div class="panel" id="panel-right">
+    <div class="stat-header">US Overview</div>
+    <div class="stat-row">
+      <span class="stat-key">Localities loaded</span>
+      <span class="stat-val" id="stat-count">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-key">Median income (dataset)</span>
+      <span class="stat-val" id="stat-median">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-key">Highest wealth score</span>
+      <span class="stat-val" id="stat-top-score">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-key">Top locality</span>
+      <span class="stat-val" id="stat-top-name">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-key">Data vintage</span>
+      <span class="stat-val">ACS 2022 / IRS TY22</span>
+    </div>
+  </div>
+
+  <!-- Bottom right: Legend -->
+  <div class="panel" id="panel-legend">
+    <div id="legend-metric">Composite Wealth Score</div>
+    <div class="legend-gradient"></div>
+    <div class="legend-labels">
+      <span>Low</span>
+      <span>Moderate</span>
+      <span>High</span>
+      <span>Elite</span>
+    </div>
+  </div>
+
+  <!-- Hover Tooltip -->
+  <div id="tooltip">
+    <div class="tt-name" id="tt-name"></div>
+    <div class="tt-row"><span class="tt-key">Median Income</span><span class="tt-val" id="tt-income"></span></div>
+    <div class="tt-row"><span class="tt-key">Median Home Value</span><span class="tt-val" id="tt-home"></span></div>
+    <div class="tt-row"><span class="tt-key">High Earners ($200k+)</span><span class="tt-val" id="tt-earner"></span></div>
+    <div class="tt-row"><span class="tt-key">Population</span><span class="tt-val" id="tt-pop"></span></div>
+    <div class="tt-row"><span class="tt-key">Wealth Score</span><span class="tt-val" id="tt-score"></span></div>
+    <div class="tt-score-bar"><div class="tt-score-fill" id="tt-score-fill"></div></div>
+  </div>
+
+  <div id="attribution">
+    Sources: US Census ACS 2022 · IRS SOI TY2022 · Zillow ZHVI 2024 &nbsp;|&nbsp; Map © CARTO · MapLibre
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/deck.gl@9/dist.min.js"></script>
+  <script>
+  // ═══════════════════════════════════════════════════════════════════
+  //  WEALTH DATA
+  //  Format: [name, lat, lng, population(thousands), medianIncome,
+  //           highEarnerPct (% HH $200k+), medianHomeValue]
+  //  Sources: US Census ACS 2022, IRS SOI TY2022, Zillow ZHVI 2024
+  // ═══════════════════════════════════════════════════════════════════
+  const RAW = [
+    // ── Ultra-Wealth Enclaves ──────────────────────────────────────
+    ["Teton County WY (Jackson Hole)",         43.60, -110.79,   24,  80000, 22.0, 2100000],
+    ["Pitkin County CO (Aspen)",               39.23, -106.95,   18,  76000, 24.0, 2500000],
+    ["Nantucket County MA",                    41.28,  -70.10,   14,  95000, 26.0, 1900000],
+    ["Dukes County MA (Martha's Vineyard)",    41.40,  -70.62,   17,  80000, 22.0, 1600000],
+    ["Eagle County CO (Vail / Beaver Creek)",  39.65, -106.83,   56,  82000, 20.0, 1900000],
+    ["Blaine County ID (Sun Valley)",          43.38, -114.39,   23,  70000, 19.0, 1300000],
+    ["Summit County CO (Breckenridge)",        39.55, -106.03,   32,  82000, 16.0, 1000000],
+
+    // ── Silicon Valley / Bay Area ──────────────────────────────────
+    ["Santa Clara County CA (Silicon Valley)", 37.35, -121.97, 1960, 140000, 27.0, 1600000],
+    ["San Mateo County CA",                    37.57, -122.32,  740, 128000, 25.0, 1700000],
+    ["San Francisco County CA",                37.78, -122.42,  873, 130000, 28.0, 1400000],
+    ["Marin County CA",                        38.09, -122.74,  259, 140000, 26.0, 1600000],
+    ["Contra Costa County CA",                 37.90, -121.97, 1170, 105000, 13.0,  880000],
+    ["Alameda County CA (Oakland / Berkeley)", 37.65, -121.92, 1680,  95000, 13.0, 1050000],
+    ["Santa Cruz County CA",                   36.97, -122.03,  270,  88000, 11.0, 1100000],
+
+    // ── Northern Virginia / DC Tech Corridor ──────────────────────
+    ["Loudoun County VA",                      39.09,  -77.64,  427, 152000, 23.0,  790000],
+    ["Falls Church City VA",                   38.88,  -77.17,   15, 148000, 24.0,  920000],
+    ["Los Alamos County NM",                   35.88, -106.31,   20, 138000, 21.0,  460000],
+    ["Howard County MD",                       39.25,  -76.88,  336, 130000, 19.0,  620000],
+    ["Douglas County CO",                      39.33, -104.97,  370, 130000, 18.0,  720000],
+    ["Fairfax County VA",                      38.85,  -77.28, 1150, 115000, 18.0,  720000],
+    ["Arlington County VA",                    38.88,  -77.10,  238, 120000, 21.0,  780000],
+    ["Alexandria City VA",                     38.82,  -77.08,  160, 108000, 18.0,  700000],
+    ["Montgomery County MD",                   39.14,  -77.20, 1060, 112000, 18.0,  680000],
+    ["Prince William County VA",               38.70,  -77.47,  490, 100000, 12.0,  530000],
+    ["Anne Arundel County MD",                 38.99,  -76.54,  590,  98000, 12.0,  520000],
+
+    // ── NYC Metro ─────────────────────────────────────────────────
+    ["New York County NY (Manhattan)",         40.79,  -73.97, 1629,  93570, 20.0, 1200000],
+    ["Westchester County NY",                  41.13,  -73.77, 1000, 110000, 16.0,  780000],
+    ["Nassau County NY",                       40.74,  -73.59, 1380, 112000, 14.0,  720000],
+    ["Fairfield County CT (Greenwich)",        41.18,  -73.42,  960, 115000, 19.0,  740000],
+    ["Rockland County NY",                     41.14,  -74.01,  340,  90000, 11.0,  580000],
+    ["Putnam County NY",                       41.43,  -73.75,  100, 100000, 12.0,  580000],
+    ["Suffolk County NY (Long Island East)",   40.91,  -72.90, 1540,  95000, 11.0,  620000],
+
+    // ── New Jersey Wealth Belt ────────────────────────────────────
+    ["Hunterdon County NJ",                    40.53,  -74.92,  130, 122000, 17.0,  650000],
+    ["Morris County NJ",                       40.86,  -74.54,  509, 118000, 17.0,  640000],
+    ["Somerset County NJ",                     40.56,  -74.65,  340, 116000, 16.0,  630000],
+    ["Bergen County NJ",                       40.93,  -74.07,  950, 100000, 14.0,  650000],
+    ["Monmouth County NJ",                     40.29,  -74.25,  640,  92000, 12.0,  580000],
+    ["Middlesex County NJ",                    40.44,  -74.39,  860,  95000, 12.0,  520000],
+    ["Union County NJ",                        40.66,  -74.28,  570,  88000, 11.0,  530000],
+
+    // ── Boston Metro ──────────────────────────────────────────────
+    ["Middlesex County MA (Boston suburbs)",   42.46,  -71.32, 1640, 105000, 15.0,  740000],
+    ["Norfolk County MA",                      42.17,  -71.18,  700, 105000, 15.0,  700000],
+    ["Essex County MA",                        42.63,  -70.93,  800,  85000, 10.0,  580000],
+    ["Plymouth County MA",                     41.95,  -70.73,  530,  88000,  9.0,  560000],
+    ["Worcester County MA",                    42.27,  -71.80,  840,  80000,  8.0,  440000],
+
+    // ── Connecticut ───────────────────────────────────────────────
+    ["New Haven County CT",                    41.35,  -72.92,  860,  75000,  9.0,  380000],
+    ["Hartford County CT",                     41.74,  -72.73,  890,  75000,  9.0,  350000],
+
+    // ── Chicago Metro ─────────────────────────────────────────────
+    ["DuPage County IL",                       41.85,  -88.10,  940,  88000, 13.0,  460000],
+    ["Lake County IL",                         42.33,  -87.87,  710,  88000, 12.0,  440000],
+    ["McHenry County IL",                      42.33,  -88.42,  310,  88000, 10.0,  380000],
+    ["Will County IL",                         41.44,  -88.05,  700,  82000,  9.0,  340000],
+    ["Cook County IL (Chicago)",               41.84,  -87.82, 5270,  68000, 10.0,  380000],
+
+    // ── Pacific Northwest ─────────────────────────────────────────
+    ["King County WA (Seattle)",               47.49, -122.00, 2300, 102000, 16.0,  940000],
+    ["Snohomish County WA",                    48.05, -121.76,  860,  92000, 10.0,  740000],
+    ["Clark County WA (Vancouver)",            45.79, -122.49,  510,  75000,  7.0,  500000],
+    ["Multnomah County OR (Portland)",         45.55, -122.64,  820,  72000, 10.0,  540000],
+    ["Washington County OR",                   45.55, -122.97,  620,  88000, 11.0,  560000],
+    ["Clackamas County OR",                    45.23, -122.58,  430,  85000, 10.0,  520000],
+
+    // ── Colorado ──────────────────────────────────────────────────
+    ["Boulder County CO",                      40.07, -105.36,  330,  88000, 13.0,  800000],
+    ["Denver County CO",                       39.76, -104.88,  720,  80000, 10.0,  600000],
+    ["Jefferson County CO",                    39.58, -105.24,  580,  88000, 11.0,  600000],
+    ["Arapahoe County CO",                     39.65, -104.67,  660,  82000, 10.0,  540000],
+    ["Larimer County CO (Fort Collins)",       40.53, -105.19,  370,  78000,  8.0,  480000],
+    ["Adams County CO",                        39.87, -104.34,  530,  70000,  5.0,  440000],
+
+    // ── LA Metro ──────────────────────────────────────────────────
+    ["Orange County CA",                       33.74, -117.88, 3190,  90000, 13.0, 1050000],
+    ["Ventura County CA",                      34.42, -119.07,  850,  88000, 10.0,  780000],
+    ["Los Angeles County CA",                  34.05, -118.24,10040,  75000, 10.0,  830000],
+
+    // ── San Diego ─────────────────────────────────────────────────
+    ["San Diego County CA",                    32.82, -117.14, 3340,  85000, 11.0,  940000],
+
+    // ── Dallas-Fort Worth Metro ───────────────────────────────────
+    ["Collin County TX (Plano / Frisco)",      33.19,  -96.57, 1070, 100000, 14.0,  540000],
+    ["Denton County TX",                       33.21,  -97.13,  930,  88000, 10.0,  440000],
+    ["Rockwall County TX",                     32.85,  -96.42,  115, 100000, 13.0,  460000],
+    ["Tarrant County TX (Fort Worth)",         32.77,  -97.29, 2200,  65000,  7.0,  340000],
+    ["Dallas County TX",                       32.85,  -96.88, 2640,  62000,  8.0,  360000],
+
+    // ── Houston Metro ─────────────────────────────────────────────
+    ["Fort Bend County TX (Sugar Land)",       29.61,  -95.72,  810,  90000, 11.0,  380000],
+    ["Montgomery County TX (The Woodlands)",   30.30,  -95.59,  650,  82000,  9.0,  360000],
+    ["Harris County TX (Houston)",             29.85,  -95.40, 4760,  62000,  7.0,  260000],
+
+    // ── Austin Metro ──────────────────────────────────────────────
+    ["Williamson County TX (Round Rock)",      30.68,  -97.60,  740,  88000, 10.0,  440000],
+    ["Travis County TX (Austin)",              30.33,  -97.77, 1280,  78000, 10.0,  580000],
+    ["Hays County TX",                         29.96,  -98.03,  280,  75000,  7.0,  400000],
+
+    // ── San Antonio ───────────────────────────────────────────────
+    ["Bexar County TX (San Antonio)",          29.57,  -98.50, 2100,  60000,  6.0,  260000],
+
+    // ── Atlanta Metro ─────────────────────────────────────────────
+    ["Forsyth County GA (North Atlanta)",      34.23,  -84.12,  260, 110000, 14.0,  540000],
+    ["Cherokee County GA",                     34.23,  -84.47,  280,  95000, 11.0,  420000],
+    ["Cobb County GA",                         33.94,  -84.56,  780,  75000, 10.0,  400000],
+    ["Fulton County GA (Atlanta)",             33.87,  -84.47, 1070,  72000, 10.0,  440000],
+    ["Gwinnett County GA",                     33.97,  -84.01,  980,  72000,  8.0,  360000],
+
+    // ── Florida ───────────────────────────────────────────────────
+    ["Collier County FL (Naples)",             26.13,  -81.40,  390,  82000, 15.0,  700000],
+    ["Palm Beach County FL",                   26.65,  -80.35, 1500,  72000, 11.0,  620000],
+    ["Martin County FL (Stuart)",              27.20,  -80.40,  160,  72000, 10.0,  540000],
+    ["Sarasota County FL",                     27.27,  -82.47,  450,  68000, 11.0,  560000],
+    ["St. Johns County FL (Ponte Vedra)",      30.13,  -81.41,  290,  92000, 12.0,  580000],
+    ["Seminole County FL",                     28.72,  -81.21,  480,  70000,  8.0,  380000],
+    ["Broward County FL (Fort Lauderdale)",    26.15,  -80.40, 1950,  62000,  7.0,  510000],
+    ["Hillsborough County FL (Tampa)",         28.06,  -82.35, 1470,  62000,  7.0,  390000],
+    ["Orange County FL (Orlando)",             28.49,  -81.32, 1440,  62000,  6.0,  380000],
+    ["Pinellas County FL (St. Pete)",          27.90,  -82.74,  970,  60000,  7.0,  390000],
+    ["Miami-Dade County FL",                   25.77,  -80.21, 2700,  58000,  7.0,  580000],
+
+    // ── Philadelphia Metro ────────────────────────────────────────
+    ["Chester County PA",                      39.97,  -75.76,  530, 100000, 14.0,  620000],
+    ["Montgomery County PA",                   40.21,  -75.37,  830,  90000, 13.0,  520000],
+    ["Bucks County PA",                        40.33,  -75.09,  640,  88000, 11.0,  500000],
+    ["Delaware County PA",                     39.91,  -75.41,  570,  78000,  9.0,  400000],
+    ["Philadelphia County PA",                 40.00,  -75.14, 1570,  52000,  6.0,  280000],
+
+    // ── Midwest ───────────────────────────────────────────────────
+    ["Oakland County MI (Detroit suburb)",     42.66,  -83.38, 1270,  82000, 11.0,  380000],
+    ["Washtenaw County MI (Ann Arbor)",        42.28,  -83.73,  370,  75000, 10.0,  440000],
+    ["Macomb County MI",                       42.68,  -82.89,  880,  65000,  7.0,  260000],
+    ["Wayne County MI (Detroit)",              42.28,  -83.27, 1750,  48000,  5.0,  170000],
+    ["Hennepin County MN (Minneapolis)",       44.97,  -93.38, 1270,  82000, 10.0,  420000],
+    ["Ramsey County MN (St. Paul)",            44.87,  -93.12,  550,  65000,  7.0,  310000],
+    ["Franklin County OH (Columbus)",          39.96,  -83.01, 1330,  65000,  7.0,  320000],
+    ["Hamilton County OH (Cincinnati)",        39.19,  -84.54,  820,  65000,  8.0,  280000],
+    ["Cuyahoga County OH (Cleveland)",         41.42,  -81.71, 1250,  55000,  6.0,  200000],
+    ["Allegheny County PA (Pittsburgh)",       40.44,  -80.01, 1250,  65000,  8.0,  290000],
+    ["St. Louis County MO",                    38.66,  -90.42,  990,  65000,  8.0,  260000],
+
+    // ── Southeast ─────────────────────────────────────────────────
+    ["Williamson County TN (Nashville suburbs)",35.90, -86.89,  260, 120000, 17.0,  680000],
+    ["Davidson County TN (Nashville)",         36.17,  -86.78,  700,  68000,  8.0,  400000],
+    ["Wake County NC (Raleigh)",               35.79,  -78.64, 1170,  82000, 10.0,  420000],
+    ["Durham County NC",                       35.99,  -78.90,  340,  68000,  9.0,  380000],
+    ["Mecklenburg County NC (Charlotte)",      35.25,  -80.84, 1150,  72000,  9.0,  380000],
+
+    // ── Northeast / New England ───────────────────────────────────
+    ["Providence County RI",                   41.82,  -71.45,  640,  65000,  7.0,  360000],
+
+    // ── Southwest ─────────────────────────────────────────────────
+    ["Maricopa County AZ (Phoenix)",           33.49, -112.08, 4500,  70000,  8.0,  450000],
+    ["Pima County AZ (Tucson)",                32.15, -110.87, 1050,  55000,  6.0,  320000],
+    ["Clark County NV (Las Vegas)",            36.21, -115.01, 2300,  65000,  7.0,  400000],
+    ["Washoe County NV (Reno)",                39.60, -119.60,  490,  68000,  7.0,  520000],
+
+    // ── Sacramento / Inland CA ────────────────────────────────────
+    ["Placer County CA (Roseville)",           39.07, -121.02,  430,  95000, 13.0,  700000],
+    ["El Dorado County CA (Lake Tahoe)",       38.69, -120.54,  190,  88000, 12.0,  700000],
+    ["Sacramento County CA",                   38.58, -121.49, 1570,  72000,  7.0,  520000],
+
+    // ── Hawaii ────────────────────────────────────────────────────
+    ["Honolulu County HI",                     21.31, -157.80,  980,  90000, 10.0,  960000],
+    ["Maui County HI",                         20.79, -156.33,  165,  82000, 10.0, 1200000],
+
+    // ── Minneapolis Outer Ring ────────────────────────────────────
+    ["Olmsted County MN (Rochester)",          44.05,  -92.52,  160,  75000,  9.0,  320000],
+  ];
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  PROCESS DATA — compute wealthScore and build objects
+  // ═══════════════════════════════════════════════════════════════════
+  const COUNTIES = RAW.map(([name, lat, lng, popK, medianIncome, highEarnerPct, medianHomeValue]) => {
+    const incomeScore  = Math.min(medianIncome   / 160000,   1);
+    const earnerScore  = Math.min(highEarnerPct  / 30,       1);
+    const homeScore    = Math.min(medianHomeValue / 2500000, 1);
+    const wealthScore  = Math.round((incomeScore * 0.35 + earnerScore * 0.40 + homeScore * 0.25) * 100);
+    return { name, lat, lng, population: popK * 1000, medianIncome, highEarnerPct, medianHomeValue, wealthScore };
+  });
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  METRIC CONFIG
+  // ═══════════════════════════════════════════════════════════════════
+  const METRICS = {
+    wealthScore:      { label: 'Composite Wealth Score', max: 100,     fmt: v => v.toFixed(0) + ' / 100' },
+    medianIncome:     { label: 'Median Household Income', max: 160000, fmt: v => '$' + Math.round(v).toLocaleString() },
+    highEarnerPct:    { label: 'High Earner Density ($200k+)', max: 30, fmt: v => v.toFixed(1) + '%' },
+    medianHomeValue:  { label: 'Median Home Value', max: 2500000,      fmt: v => '$' + Math.round(v).toLocaleString() },
+  };
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  STATE
+  // ═══════════════════════════════════════════════════════════════════
+  let currentMetric   = 'wealthScore';
+  let elevMultiplier  = 38;
+  let colOpacity      = 0.82;
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  HELPERS
+  // ═══════════════════════════════════════════════════════════════════
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function normalize(val, metric) {
+    return Math.max(0, Math.min(1, val / METRICS[metric || currentMetric].max));
+  }
+
+  // Green → lime-green → gold gradient
+  const COLOR_STOPS = [
+    [0.00, [10,  50,  25, 140]],
+    [0.25, [ 0, 160,  55, 170]],
+    [0.50, [40, 230,  50, 195]],
+    [0.75, [160, 255,  0, 215]],
+    [1.00, [255, 200,  0, 235]],
+  ];
+
+  function wealthColor(val, metric) {
+    const t = normalize(val, metric);
+    let lo = COLOR_STOPS[0], hi = COLOR_STOPS[COLOR_STOPS.length - 1];
+    for (let i = 0; i < COLOR_STOPS.length - 1; i++) {
+      if (t >= COLOR_STOPS[i][0] && t <= COLOR_STOPS[i + 1][0]) {
+        lo = COLOR_STOPS[i]; hi = COLOR_STOPS[i + 1]; break;
+      }
+    }
+    const u = lo[0] === hi[0] ? 0 : (t - lo[0]) / (hi[0] - lo[0]);
+    return lo[1].map((v, i) => Math.round(lerp(v, hi[1][i], u)));
+  }
+
+  function getElevation(d) {
+    const t = normalize(d[currentMetric]);
+    return t * elevMultiplier * 1000; // meters
+  }
+
+  function getRadius(d) {
+    return Math.max(8000, Math.min(38000, Math.sqrt(d.population) * 17));
+  }
+
+  function fmtMoney(n) { return '$' + Math.round(n).toLocaleString(); }
+  function fmtPop(n)   { return n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : (n / 1000).toFixed(0) + 'K'; }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  MAP INIT
+  // ═══════════════════════════════════════════════════════════════════
+  const map = new maplibregl.Map({
+    container: 'map',
+    style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+    center:  [-98.5, 39.0],
+    zoom:    3.9,
+    pitch:   52,
+    bearing: -4,
+    antialias: true,
+  });
+
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  DECK.GL OVERLAY
+  // ═══════════════════════════════════════════════════════════════════
+  const deckOverlay = new deck.MapboxOverlay({ interleaved: true, layers: [] });
+  map.addControl(deckOverlay);
+
+  function getLayers() {
+    return [
+      new deck.ColumnLayer({
+        id: 'wealth-columns',
+        data: COUNTIES,
+        diskResolution: 6,
+        extruded: true,
+        elevationScale: 1,
+        getPosition:   d => [d.lng, d.lat],
+        getRadius:     getRadius,
+        getElevation:  getElevation,
+        getFillColor:  d => wealthColor(d[currentMetric]),
+        getLineColor:  [255, 255, 255, 12],
+        lineWidthMinPixels: 0.4,
+        opacity:       colOpacity,
+        pickable:      true,
+        onHover:       handleHover,
+        onClick:       handleClick,
+        transitions: {
+          getElevation: { duration: 700, easing: t => t < 0.5 ? 2*t*t : -1+(4-2*t)*t },
+          getFillColor: { duration: 500 },
+        },
+        updateTriggers: {
+          getElevation: [currentMetric, elevMultiplier],
+          getFillColor: [currentMetric],
+        },
+        material: {
+          ambient: 0.35,
+          diffuse: 0.8,
+          shininess: 32,
+          specularColor: [60, 200, 100],
+        },
+      }),
+    ];
+  }
+
+  function updateLayers() {
+    deckOverlay.setProps({ layers: getLayers() });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  TOOLTIP
+  // ═══════════════════════════════════════════════════════════════════
+  const tooltip = document.getElementById('tooltip');
+
+  function handleHover({ object, x, y }) {
+    if (!object) { tooltip.style.display = 'none'; return; }
+    const d = object;
+
+    document.getElementById('tt-name').textContent    = d.name;
+    document.getElementById('tt-income').textContent  = fmtMoney(d.medianIncome);
+    document.getElementById('tt-home').textContent    = fmtMoney(d.medianHomeValue);
+    document.getElementById('tt-earner').textContent  = d.highEarnerPct.toFixed(1) + '% of households';
+    document.getElementById('tt-pop').textContent     = fmtPop(d.population) + ' residents';
+    document.getElementById('tt-score').textContent   = d.wealthScore + ' / 100';
+    document.getElementById('tt-score-fill').style.width = d.wealthScore + '%';
+
+    const W = 224, H = 180, PAD = 14;
+    let tx = x + PAD, ty = y - H / 2;
+    if (tx + W > window.innerWidth  - PAD) tx = x - W - PAD;
+    if (ty < PAD)                          ty = PAD;
+    if (ty + H > window.innerHeight - PAD) ty = window.innerHeight - H - PAD;
+
+    tooltip.style.left    = tx + 'px';
+    tooltip.style.top     = ty + 'px';
+    tooltip.style.display = 'block';
+  }
+
+  function handleClick({ object }) {
+    if (!object) return;
+    map.flyTo({
+      center: [object.lng, object.lat],
+      zoom:   8,
+      pitch:  55,
+      duration: 1400,
+      essential: true,
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  CONTROLS
+  // ═══════════════════════════════════════════════════════════════════
+  document.querySelectorAll('.metric-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.metric-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMetric = btn.dataset.metric;
+      document.getElementById('legend-metric').textContent = METRICS[currentMetric].label;
+      updateLayers();
+    });
+  });
+
+  const elevSlider   = document.getElementById('elev-slider');
+  const elevValEl    = document.getElementById('elev-val');
+  elevSlider.addEventListener('input', () => {
+    elevMultiplier = parseInt(elevSlider.value);
+    elevValEl.textContent = elevSlider.value;
+    updateLayers();
+  });
+
+  const opacitySlider = document.getElementById('opacity-slider');
+  const opacityValEl  = document.getElementById('opacity-val');
+  opacitySlider.addEventListener('input', () => {
+    colOpacity = parseInt(opacitySlider.value) / 100;
+    opacityValEl.textContent = opacitySlider.value;
+    updateLayers();
+  });
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  STATS PANEL
+  // ═══════════════════════════════════════════════════════════════════
+  function updateStats() {
+    const sorted  = [...COUNTIES].sort((a, b) => a.medianIncome - b.medianIncome);
+    const median  = sorted[Math.floor(sorted.length / 2)].medianIncome;
+    const top     = COUNTIES.reduce((a, b) => b.wealthScore > a.wealthScore ? b : a);
+
+    document.getElementById('stat-count').textContent     = COUNTIES.length;
+    document.getElementById('stat-median').textContent    = fmtMoney(median);
+    document.getElementById('stat-top-score').textContent = top.wealthScore + ' / 100';
+    document.getElementById('stat-top-name').textContent  = top.name.split('(')[0].trim();
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  INIT
+  // ═══════════════════════════════════════════════════════════════════
+  map.on('load', () => {
+    updateLayers();
+    updateStats();
+  });
+  </script>
+</body>
+</html>
