@@ -7,233 +7,86 @@
   <link href="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.css" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    body {
-      background: #070710;
-      color: #e0e0e0;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
-      overflow: hidden;
-    }
-
+    body { background: #07070f; color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif; overflow: hidden; }
     #map { position: absolute; inset: 0; }
 
     .panel {
       position: absolute;
-      background: rgba(7, 7, 16, 0.90);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      border-radius: 12px;
-      pointer-events: auto;
+      background: rgba(7, 7, 15, 0.91);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px; pointer-events: auto;
     }
 
-    #panel-left {
-      top: 22px; left: 22px;
-      width: 248px;
-      padding: 18px 18px 16px;
-    }
-
-    #panel-left h1 {
-      font-size: 19px; font-weight: 700; color: #fff; letter-spacing: 0.3px;
-    }
-
-    .subtitle {
-      font-size: 10px;
-      color: rgba(60, 220, 140, 0.7);
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      margin-top: 3px;
-    }
-
-    .divider {
-      border: none;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      margin: 13px 0 11px;
-    }
-
-    .section-label {
-      font-size: 9px;
-      color: rgba(255, 255, 255, 0.28);
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
+    #panel-left { top: 22px; left: 22px; width: 248px; padding: 18px 18px 16px; }
+    #panel-left h1 { font-size: 19px; font-weight: 700; color: #fff; letter-spacing: 0.3px; }
+    .subtitle { font-size: 10px; color: rgba(80,210,140,0.7); letter-spacing: 1.4px; text-transform: uppercase; margin-top: 3px; }
+    .divider { border: none; border-top: 1px solid rgba(255,255,255,0.06); margin: 13px 0 11px; }
+    .section-label { font-size: 9px; color: rgba(255,255,255,0.28); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
 
     .metric-btn {
       display: block; width: 100%;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      color: rgba(255, 255, 255, 0.52);
-      padding: 8px 11px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      cursor: pointer;
-      text-align: left;
-      margin-bottom: 5px;
-      transition: background 0.14s, border-color 0.14s, color 0.14s;
-      font-family: inherit;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+      color: rgba(255,255,255,0.52); padding: 8px 11px; border-radius: 7px;
+      font-size: 11.5px; cursor: pointer; text-align: left; margin-bottom: 5px;
+      transition: all 0.14s; font-family: inherit;
     }
+    .metric-btn:hover { background: rgba(80,210,140,0.07); border-color: rgba(80,210,140,0.22); color: rgba(255,255,255,0.85); }
+    .metric-btn.active { background: rgba(80,210,140,0.12); border-color: rgba(80,210,140,0.40); color: #50d28c; }
 
-    .metric-btn:hover {
-      background: rgba(50, 220, 130, 0.07);
-      border-color: rgba(50, 220, 130, 0.22);
-      color: rgba(255,255,255,0.85);
-    }
+    .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+    .slider-row label { font-size: 9px; color: rgba(255,255,255,0.28); letter-spacing: 1.4px; text-transform: uppercase; white-space: nowrap; min-width: 58px; }
+    input[type=range] { flex: 1; -webkit-appearance: none; height: 3px; background: rgba(80,210,140,0.18); border-radius: 2px; outline: none; cursor: pointer; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #50d28c; cursor: pointer; box-shadow: 0 0 7px rgba(80,210,140,0.5); }
+    .slider-val { font-size: 10px; color: rgba(255,255,255,0.32); min-width: 22px; text-align: right; }
 
-    .metric-btn.active {
-      background: rgba(50, 220, 130, 0.12);
-      border-color: rgba(50, 220, 130, 0.40);
-      color: #3ddc8c;
-    }
-
-    .slider-row {
-      display: flex; align-items: center; gap: 10px; margin-top: 4px;
-    }
-
-    .slider-row label {
-      font-size: 9px; color: rgba(255,255,255,0.28);
-      letter-spacing: 1.4px; text-transform: uppercase;
-      white-space: nowrap; min-width: 58px;
-    }
-
-    input[type=range] {
-      flex: 1; -webkit-appearance: none;
-      height: 3px; background: rgba(50,220,130,0.18);
-      border-radius: 2px; outline: none; cursor: pointer;
-    }
-
-    input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 13px; height: 13px;
-      border-radius: 50%; background: #3ddc8c; cursor: pointer;
-      box-shadow: 0 0 7px rgba(61,220,140,0.55);
-    }
-
-    .slider-val {
-      font-size: 10px; color: rgba(255,255,255,0.32);
-      min-width: 22px; text-align: right;
-    }
-
-    #panel-right {
-      top: 22px; right: 22px;
-      width: 206px; padding: 14px 16px;
-    }
-
-    .stat-header {
-      font-size: 9px; color: rgba(255,255,255,0.26);
-      letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;
-    }
-
-    .stat-row {
-      display: flex; justify-content: space-between; align-items: baseline;
-      padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
-    }
+    #panel-right { top: 22px; right: 22px; width: 210px; padding: 14px 16px; }
+    .stat-header { font-size: 9px; color: rgba(255,255,255,0.26); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .stat-row { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
     .stat-row:last-child { border-bottom: none; }
-
     .stat-key { font-size: 10px; color: rgba(255,255,255,0.36); }
-    .stat-val {
-      font-size: 11px; font-weight: 600; color: #3ddc8c;
-      text-align: right; max-width: 116px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+    .stat-val { font-size: 11px; font-weight: 600; color: #50d28c; text-align: right; max-width: 118px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    #panel-legend {
-      bottom: 36px; right: 22px; padding: 12px 15px;
-    }
-
-    #legend-metric {
-      font-size: 10px; color: rgba(255,255,255,0.48); margin-bottom: 8px;
-    }
-
+    /* Bidirectional legend */
+    #panel-legend { bottom: 36px; right: 22px; padding: 12px 16px; }
+    #legend-metric { font-size: 10px; color: rgba(255,255,255,0.48); margin-bottom: 8px; }
     .legend-gradient {
-      width: 168px; height: 9px; border-radius: 5px;
+      width: 200px; height: 9px; border-radius: 5px;
       background: linear-gradient(to right,
-        rgb(8, 40, 20),
-        rgb(0, 140, 50),
-        rgb(50, 230, 50),
-        rgb(170, 255, 0),
-        rgb(255, 200, 0)
+        rgb(155,10,10), rgb(205,55,0), rgb(235,120,0),
+        rgb(245,215,0), rgb(210,230,110),
+        rgb(110,210,60), rgb(30,165,50), rgb(10,115,35), rgb(5,60,18)
       );
       margin-bottom: 5px;
     }
+    .legend-labels { display: flex; justify-content: space-between; font-size: 9px; color: rgba(255,255,255,0.3); }
+    .legend-mid { text-align: center; color: rgba(255,255,255,0.45); font-size: 9px; margin-top: 3px; }
 
-    .legend-labels {
-      display: flex; justify-content: space-between;
-      font-size: 9px; color: rgba(255,255,255,0.28); letter-spacing: 0.3px;
-    }
-
-    /* Loading overlay */
+    /* Loading */
     #loading {
       position: absolute; inset: 0;
-      background: rgba(7, 7, 16, 0.92);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      z-index: 200;
-      gap: 14px;
+      background: rgba(7,7,15,0.95);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 200; gap: 14px;
     }
-
-    #loading-title {
-      font-size: 20px; font-weight: 700; color: #fff; letter-spacing: 0.3px;
-    }
-
-    #loading-sub {
-      font-size: 11px; color: rgba(61,220,140,0.6);
-      letter-spacing: 1.5px; text-transform: uppercase;
-    }
-
-    .spinner {
-      width: 32px; height: 32px;
-      border: 2px solid rgba(61,220,140,0.15);
-      border-top-color: #3ddc8c;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-
+    #loading h2 { font-size: 20px; font-weight: 700; color: #fff; }
+    #loading p { font-size: 11px; color: rgba(80,210,140,0.6); letter-spacing: 1.5px; text-transform: uppercase; }
+    .spinner { width: 30px; height: 30px; border: 2px solid rgba(80,210,140,0.15); border-top-color: #50d28c; border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    #tooltip {
-      position: absolute; pointer-events: none; display: none;
-      background: rgba(5, 5, 14, 0.97);
-      border: 1px solid rgba(61, 220, 140, 0.26);
-      border-radius: 9px; padding: 12px 15px;
-      min-width: 206px;
-      box-shadow: 0 6px 28px rgba(0,0,0,0.55);
-      z-index: 100;
-    }
-
-    .tt-name {
-      font-size: 12.5px; font-weight: 600; color: #fff;
-      margin-bottom: 9px; line-height: 1.3;
-    }
-
-    .tt-row {
-      display: flex; justify-content: space-between;
-      align-items: center; gap: 12px; padding: 2.5px 0;
-    }
-
+    /* Tooltip */
+    #tooltip { position: absolute; pointer-events: none; display: none; background: rgba(5,5,13,0.97); border: 1px solid rgba(80,210,140,0.24); border-radius: 9px; padding: 12px 15px; min-width: 210px; box-shadow: 0 6px 28px rgba(0,0,0,0.55); z-index: 100; }
+    .tt-name { font-size: 12.5px; font-weight: 600; color: #fff; margin-bottom: 9px; line-height: 1.3; }
+    .tt-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2.5px 0; }
     .tt-key { font-size: 10px; color: rgba(255,255,255,0.36); white-space: nowrap; }
-    .tt-val { font-size: 11px; font-weight: 500; color: #3ddc8c; text-align: right; }
+    .tt-val { font-size: 11px; font-weight: 500; color: #50d28c; text-align: right; }
+    .tt-dev-positive { color: #50d28c; }
+    .tt-dev-negative { color: #f05020; }
+    .tt-bar-wrap { height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px; margin-top: 9px; overflow: hidden; }
+    .tt-bar-fill { height: 100%; border-radius: 2px; transition: width 0.15s; }
 
-    .tt-bar-wrap {
-      height: 3px; background: rgba(255,255,255,0.07);
-      border-radius: 2px; margin-top: 9px; overflow: hidden;
-    }
-
-    .tt-bar-fill {
-      height: 100%; border-radius: 2px;
-      background: linear-gradient(to right, #0a6030, #3ddc8c, #ffd000);
-    }
-
-    #attribution {
-      position: absolute; bottom: 8px; left: 22px;
-      font-size: 9px; color: rgba(255,255,255,0.16);
-      pointer-events: none; letter-spacing: 0.3px;
-    }
-
-    .maplibregl-ctrl-group {
-      background: rgba(7,7,16,0.90) !important;
-      border: 1px solid rgba(255,255,255,0.08) !important;
-      backdrop-filter: blur(10px);
-    }
+    #attribution { position: absolute; bottom: 8px; left: 22px; font-size: 9px; color: rgba(255,255,255,0.15); pointer-events: none; }
+    .maplibregl-ctrl-group { background: rgba(7,7,15,0.90) !important; border: 1px solid rgba(255,255,255,0.08) !important; backdrop-filter: blur(10px); }
     .maplibregl-ctrl button { background-color: transparent !important; }
     .maplibregl-ctrl button .maplibregl-ctrl-icon { filter: invert(0.65); }
   </style>
@@ -243,573 +96,496 @@
 
   <div id="loading">
     <div class="spinner"></div>
-    <div id="loading-title">NetWorth Earth</div>
-    <div id="loading-sub">Computing wealth surface…</div>
+    <h2>NetWorth Earth</h2>
+    <p>Computing wealth surface…</p>
   </div>
 
   <div class="panel" id="panel-left">
     <h1>NetWorth Earth</h1>
-    <div class="subtitle">US Wealth Density · 2022–2024</div>
-
+    <div class="subtitle">US Wealth Topology · 2022–2024</div>
     <hr class="divider">
-
     <div class="section-label">Metric</div>
     <button class="metric-btn active" data-metric="wealthScore">Composite Wealth Score</button>
     <button class="metric-btn" data-metric="medianIncome">Median Household Income</button>
     <button class="metric-btn" data-metric="highEarnerPct">High Earner Density ($200k+)</button>
     <button class="metric-btn" data-metric="medianHomeValue">Median Home Value</button>
-
     <hr class="divider">
-
     <div class="section-label">Elevation Scale</div>
     <div class="slider-row">
       <label>Height</label>
-      <input type="range" id="elev-slider" min="5" max="120" value="46">
-      <span class="slider-val" id="elev-val">46</span>
+      <input type="range" id="elev-slider" min="5" max="120" value="60">
+      <span class="slider-val" id="elev-val">60</span>
     </div>
-
     <hr class="divider">
-
-    <div class="section-label">Column Opacity</div>
+    <div class="section-label">Opacity</div>
     <div class="slider-row">
-      <label>Opacity</label>
-      <input type="range" id="opacity-slider" min="20" max="100" value="88">
-      <span class="slider-val" id="opacity-val">88</span>
+      <label>Alpha</label>
+      <input type="range" id="opacity-slider" min="20" max="100" value="90">
+      <span class="slider-val" id="opacity-val">90</span>
     </div>
   </div>
 
   <div class="panel" id="panel-right">
-    <div class="stat-header">US Overview</div>
-    <div class="stat-row">
-      <span class="stat-key">Surface cells</span>
-      <span class="stat-val" id="stat-cells">—</span>
-    </div>
-    <div class="stat-row">
-      <span class="stat-key">Counties modeled</span>
-      <span class="stat-val" id="stat-counties">—</span>
-    </div>
-    <div class="stat-row">
-      <span class="stat-key">Highest peak</span>
-      <span class="stat-val" id="stat-peak">—</span>
-    </div>
-    <div class="stat-row">
-      <span class="stat-key">Data vintage</span>
-      <span class="stat-val">ACS 2022 / IRS TY22</span>
-    </div>
+    <div class="stat-header">Surface Stats</div>
+    <div class="stat-row"><span class="stat-key">Data points</span><span class="stat-val" id="stat-cells">—</span></div>
+    <div class="stat-row"><span class="stat-key">Counties modeled</span><span class="stat-val" id="stat-counties">—</span></div>
+    <div class="stat-row"><span class="stat-key">Surface median</span><span class="stat-val" id="stat-median">—</span></div>
+    <div class="stat-row"><span class="stat-key">Highest peak</span><span class="stat-val" id="stat-peak">—</span></div>
+    <div class="stat-row"><span class="stat-key">Deepest valley</span><span class="stat-val" id="stat-valley">—</span></div>
   </div>
 
   <div class="panel" id="panel-legend">
-    <div id="legend-metric">Composite Wealth Score</div>
+    <div id="legend-metric">Composite Wealth Score — Deviation from Median</div>
     <div class="legend-gradient"></div>
     <div class="legend-labels">
-      <span>Low</span><span>Moderate</span><span>High</span><span>Elite</span>
+      <span>Deep poverty</span>
+      <span>Elite wealth</span>
     </div>
+    <div class="legend-mid">▲ Median = sea level ▲</div>
   </div>
 
   <div id="tooltip">
     <div class="tt-name" id="tt-name"></div>
-    <div class="tt-row"><span class="tt-key">Nearest locality</span><span class="tt-val" id="tt-locality"></span></div>
     <div class="tt-row"><span class="tt-key">Median income</span><span class="tt-val" id="tt-income"></span></div>
     <div class="tt-row"><span class="tt-key">Median home value</span><span class="tt-val" id="tt-home"></span></div>
     <div class="tt-row"><span class="tt-key">High earners ($200k+)</span><span class="tt-val" id="tt-earner"></span></div>
-    <div class="tt-row"><span class="tt-key">Surface wealth score</span><span class="tt-val" id="tt-score"></span></div>
-    <div class="tt-bar-wrap"><div class="tt-bar-fill" id="tt-bar" style="width:0%"></div></div>
+    <div class="tt-row"><span class="tt-key">vs. national median</span><span class="tt-val" id="tt-dev"></span></div>
+    <div class="tt-bar-wrap"><div class="tt-bar-fill" id="tt-bar"></div></div>
   </div>
 
-  <div id="attribution">
-    Sources: US Census ACS 2022 · IRS SOI TY2022 · Zillow ZHVI 2024 &nbsp;|&nbsp; Map © CARTO · MapLibre
-  </div>
+  <div id="attribution">Sources: US Census ACS 2022 · IRS SOI TY2022 · Zillow ZHVI 2024 | Map © CARTO · MapLibre</div>
 
   <script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/deck.gl@9/dist.min.js"></script>
   <script>
 
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
   //  COUNTY SOURCE DATA
-  //  Format: [name, lat, lng, populationK, medianIncome, highEarnerPct%, medianHomeValue]
-  //  Sources: US Census ACS 2022, IRS SOI TY2022, Zillow ZHVI 2024
-  //  Each county acts as a "heat source" in the Gaussian wealth surface.
-  // ═══════════════════════════════════════════════════════════════════════
-  const RAW_COUNTIES = [
-    // ── Ultra-High-Net-Worth Enclaves ──────────────────────────────────
-    ["Teton County WY (Jackson Hole)",          43.60, -110.79,   24,  80000, 22.0, 2100000],
-    ["Pitkin County CO (Aspen)",                39.23, -106.95,   18,  76000, 24.0, 2500000],
-    ["Nantucket County MA",                     41.28,  -70.10,   14,  95000, 26.0, 1900000],
-    ["Dukes County MA (Martha's Vineyard)",     41.40,  -70.62,   17,  80000, 22.0, 1600000],
-    ["Eagle County CO (Vail / Beaver Creek)",   39.65, -106.83,   56,  82000, 20.0, 1900000],
-    ["Blaine County ID (Sun Valley)",           43.38, -114.39,   23,  70000, 19.0, 1300000],
-    ["Summit County CO (Breckenridge)",         39.55, -106.03,   32,  82000, 16.0, 1000000],
-    ["Routt County CO (Steamboat Springs)",     40.50, -106.97,   25,  72000, 14.0,  900000],
-
-    // ── Silicon Valley / Bay Area ───────────────────────────────────────
-    ["Santa Clara County CA (Silicon Valley)",  37.35, -121.97, 1960, 140000, 27.0, 1600000],
-    ["San Mateo County CA",                     37.57, -122.32,  740, 128000, 25.0, 1700000],
-    ["San Francisco County CA",                 37.78, -122.42,  873, 130000, 28.0, 1400000],
-    ["Marin County CA",                         38.09, -122.74,  259, 140000, 26.0, 1600000],
-    ["Contra Costa County CA",                  37.90, -121.97, 1170, 105000, 13.0,  880000],
-    ["Alameda County CA",                       37.65, -121.92, 1680,  95000, 13.0, 1050000],
-    ["Santa Cruz County CA",                    36.97, -122.03,  270,  88000, 11.0, 1100000],
-    ["Monterey County CA",                      36.60, -121.90,  435,  72000,  8.0,  780000],
-
-    // ── Northern Virginia / DC Metro ────────────────────────────────────
-    ["Loudoun County VA",                       39.09,  -77.64,  427, 152000, 23.0,  790000],
-    ["Falls Church City VA",                    38.88,  -77.17,   15, 148000, 24.0,  920000],
-    ["Los Alamos County NM",                    35.88, -106.31,   20, 138000, 21.0,  460000],
-    ["Howard County MD",                        39.25,  -76.88,  336, 130000, 19.0,  620000],
-    ["Fairfax County VA",                       38.85,  -77.28, 1150, 115000, 18.0,  720000],
-    ["Arlington County VA",                     38.88,  -77.10,  238, 120000, 21.0,  780000],
-    ["Alexandria City VA",                      38.82,  -77.08,  160, 108000, 18.0,  700000],
-    ["Montgomery County MD",                    39.14,  -77.20, 1060, 112000, 18.0,  680000],
-    ["Prince William County VA",                38.70,  -77.47,  490, 100000, 12.0,  530000],
-    ["Anne Arundel County MD",                  38.99,  -76.54,  590,  98000, 12.0,  520000],
-    ["Calvert County MD",                       38.53,  -76.51,  95,   95000, 11.0,  490000],
-    ["Frederick County MD",                     39.46,  -77.41,  280,  95000, 11.0,  480000],
-
-    // ── NYC Metro ────────────────────────────────────────────────────────
-    ["New York County NY (Manhattan)",          40.79,  -73.97, 1629,  93570, 20.0, 1200000],
-    ["Westchester County NY",                   41.13,  -73.77, 1000, 110000, 16.0,  780000],
-    ["Nassau County NY",                        40.74,  -73.59, 1380, 112000, 14.0,  720000],
-    ["Fairfield County CT (Greenwich)",         41.18,  -73.42,  960, 115000, 19.0,  740000],
-    ["Rockland County NY",                      41.14,  -74.01,  340,  90000, 11.0,  580000],
-    ["Putnam County NY",                        41.43,  -73.75,  100, 100000, 12.0,  580000],
-    ["Suffolk County NY (Long Island East)",    40.91,  -72.90, 1540,  95000, 11.0,  620000],
-    ["Queens County NY",                        40.71,  -73.82, 2400,  68000,  7.0,  680000],
-    ["Kings County NY (Brooklyn)",              40.65,  -73.95, 2700,  62000,  8.0,  780000],
-    ["Bronx County NY",                         40.84,  -73.87, 1380,  37000,  2.0,  380000],
-
-    // ── New Jersey Wealth Belt ────────────────────────────────────────────
-    ["Hunterdon County NJ",                     40.53,  -74.92,  130, 122000, 17.0,  650000],
-    ["Morris County NJ",                        40.86,  -74.54,  509, 118000, 17.0,  640000],
-    ["Somerset County NJ",                      40.56,  -74.65,  340, 116000, 16.0,  630000],
-    ["Bergen County NJ",                        40.93,  -74.07,  950, 100000, 14.0,  650000],
-    ["Monmouth County NJ",                      40.29,  -74.25,  640,  92000, 12.0,  580000],
-    ["Middlesex County NJ",                     40.44,  -74.39,  860,  95000, 12.0,  520000],
-    ["Union County NJ",                         40.66,  -74.28,  570,  88000, 11.0,  530000],
-    ["Essex County NJ (Montclair area)",        40.79,  -74.25,  830,  75000,  9.0,  470000],
-
-    // ── Connecticut ─────────────────────────────────────────────────────
-    ["Tolland County CT",                       41.86,  -72.37,  150,  88000, 10.0,  360000],
-    ["New Haven County CT",                     41.35,  -72.92,  860,  75000,  9.0,  380000],
-    ["Hartford County CT",                      41.74,  -72.73,  890,  75000,  9.0,  350000],
-    ["Litchfield County CT",                    41.78,  -73.24,  185,  82000, 11.0,  400000],
-
-    // ── Boston Metro ──────────────────────────────────────────────────────
-    ["Middlesex County MA",                     42.46,  -71.32, 1640, 105000, 15.0,  740000],
-    ["Norfolk County MA",                       42.17,  -71.18,  700, 105000, 15.0,  700000],
-    ["Essex County MA",                         42.63,  -70.93,  800,  85000, 10.0,  580000],
-    ["Plymouth County MA",                      41.95,  -70.73,  530,  88000,  9.0,  560000],
-    ["Worcester County MA",                     42.27,  -71.80,  840,  80000,  8.0,  440000],
-    ["Bristol County MA",                       41.77,  -71.09,  560,  72000,  7.0,  390000],
-
-    // ── Rhode Island ─────────────────────────────────────────────────────
-    ["Providence County RI",                    41.82,  -71.45,  640,  65000,  7.0,  360000],
-    ["Newport County RI",                       41.52,  -71.31,   84,  78000, 12.0,  650000],
-
-    // ── Chicago Metro ─────────────────────────────────────────────────────
-    ["DuPage County IL",                        41.85,  -88.10,  940,  88000, 13.0,  460000],
-    ["Lake County IL",                          42.33,  -87.87,  710,  88000, 12.0,  440000],
-    ["McHenry County IL",                       42.33,  -88.42,  310,  88000, 10.0,  380000],
-    ["Will County IL",                          41.44,  -88.05,  700,  82000,  9.0,  340000],
-    ["Kane County IL",                          41.93,  -88.43,  530,  78000,  8.0,  320000],
-    ["Cook County IL (Chicago)",                41.84,  -87.82, 5270,  68000, 10.0,  380000],
-    ["Kendall County IL",                       41.59,  -88.44,  130,  82000,  8.0,  330000],
-
-    // ── Pacific Northwest ─────────────────────────────────────────────────
-    ["King County WA (Seattle)",                47.49, -122.00, 2300, 102000, 16.0,  940000],
-    ["Snohomish County WA",                     48.05, -121.76,  860,  92000, 10.0,  740000],
-    ["Clark County WA (Vancouver)",             45.79, -122.49,  510,  75000,  7.0,  500000],
-    ["Kitsap County WA",                        47.64, -122.66,  280,  78000,  7.0,  520000],
-    ["Pierce County WA (Tacoma)",               47.24, -122.44,  930,  72000,  8.0,  530000],
-    ["Thurston County WA (Olympia)",            47.04, -122.89,  300,  72000,  7.0,  440000],
-    ["Multnomah County OR (Portland)",          45.55, -122.64,  820,  72000, 10.0,  540000],
-    ["Washington County OR (Hillsboro)",        45.55, -122.97,  620,  88000, 11.0,  560000],
-    ["Clackamas County OR",                     45.23, -122.58,  430,  85000, 10.0,  520000],
-    ["Lane County OR (Eugene)",                 44.10, -123.18,  380,  58000,  6.0,  420000],
-    ["Marion County OR (Salem)",                44.90, -122.74,  350,  60000,  6.0,  380000],
-    ["Deschutes County OR (Bend)",              44.05, -121.31,  205,  72000,  9.0,  680000],
-
-    // ── Colorado ──────────────────────────────────────────────────────────
-    ["Boulder County CO",                       40.07, -105.36,  330,  88000, 13.0,  800000],
-    ["Denver County CO",                        39.76, -104.88,  720,  80000, 10.0,  600000],
-    ["Jefferson County CO",                     39.58, -105.24,  580,  88000, 11.0,  600000],
-    ["Douglas County CO",                       39.33, -104.97,  370, 130000, 18.0,  720000],
-    ["Arapahoe County CO",                      39.65, -104.67,  660,  82000, 10.0,  540000],
-    ["Larimer County CO (Fort Collins)",        40.53, -105.19,  370,  78000,  8.0,  480000],
-    ["Adams County CO",                         39.87, -104.34,  530,  70000,  5.0,  440000],
-    ["El Paso County CO (Colorado Springs)",    38.84, -104.52,  740,  68000,  7.0,  380000],
-    ["Weld County CO",                          40.56, -104.41,  340,  72000,  7.0,  420000],
-
-    // ── LA Metro ──────────────────────────────────────────────────────────
-    ["Orange County CA",                        33.74, -117.88, 3190,  90000, 13.0, 1050000],
-    ["Ventura County CA",                       34.42, -119.07,  850,  88000, 10.0,  780000],
-    ["Los Angeles County CA",                   34.05, -118.24,10040,  75000, 10.0,  830000],
-    ["San Bernardino County CA",                34.32, -116.44, 2200,  62000,  5.0,  380000],
-    ["Riverside County CA",                     33.99, -117.37, 2500,  68000,  5.0,  450000],
-
-    // ── San Diego ─────────────────────────────────────────────────────────
-    ["San Diego County CA",                     32.82, -117.14, 3340,  85000, 11.0,  940000],
-    ["Imperial County CA",                      33.04, -115.56,  185,  42000,  2.0,  230000],
-
-    // ── Sacramento / Northern CA Inland ──────────────────────────────────
-    ["Placer County CA",                        39.07, -121.02,  430,  95000, 13.0,  700000],
-    ["El Dorado County CA",                     38.69, -120.54,  190,  88000, 12.0,  700000],
-    ["Sacramento County CA",                    38.58, -121.49, 1570,  72000,  7.0,  520000],
-    ["Yolo County CA (Davis)",                  38.68, -121.90,  220,  72000,  9.0,  560000],
-    ["Sonoma County CA",                        38.44, -122.96,  490,  78000,  9.0,  820000],
-    ["Napa County CA",                          38.50, -122.37,  140,  82000, 11.0,  970000],
-    ["Kern County CA (Bakersfield)",            35.37, -118.99,  900,  58000,  4.0,  320000],
-    ["Fresno County CA",                        36.75, -119.77, 1020,  55000,  5.0,  340000],
-    ["Tulare County CA",                        36.22, -119.09,  475,  48000,  3.0,  270000],
-
-    // ── Dallas-Fort Worth ─────────────────────────────────────────────────
-    ["Collin County TX (Plano/Frisco)",         33.19,  -96.57, 1070, 100000, 14.0,  540000],
-    ["Denton County TX",                        33.21,  -97.13,  930,  88000, 10.0,  440000],
-    ["Rockwall County TX",                      32.85,  -96.42,  115, 100000, 13.0,  460000],
-    ["Tarrant County TX (Fort Worth)",          32.77,  -97.29, 2200,  65000,  7.0,  340000],
-    ["Dallas County TX",                        32.85,  -96.88, 2640,  62000,  8.0,  360000],
-    ["Kaufman County TX",                       32.67,  -96.30,  160,  72000,  7.0,  340000],
-    ["Parker County TX",                        32.78,  -97.80,  145,  80000,  8.0,  380000],
-
-    // ── Houston Metro ─────────────────────────────────────────────────────
-    ["Fort Bend County TX",                     29.61,  -95.72,  810,  90000, 11.0,  380000],
-    ["Montgomery County TX (The Woodlands)",    30.30,  -95.59,  650,  82000,  9.0,  360000],
-    ["Harris County TX (Houston)",              29.85,  -95.40, 4760,  62000,  7.0,  260000],
-    ["Galveston County TX",                     29.22,  -94.91,  360,  70000,  7.0,  310000],
-    ["Brazoria County TX",                      29.20,  -95.44,  380,  78000,  8.0,  300000],
-
-    // ── Austin Metro ──────────────────────────────────────────────────────
-    ["Williamson County TX",                    30.68,  -97.60,  740,  88000, 10.0,  440000],
-    ["Travis County TX (Austin)",               30.33,  -97.77, 1280,  78000, 10.0,  580000],
-    ["Hays County TX",                          29.96,  -98.03,  280,  75000,  7.0,  400000],
-    ["Bastrop County TX",                       30.10,  -97.32,  100,  65000,  5.0,  320000],
-
-    // ── San Antonio ───────────────────────────────────────────────────────
-    ["Comal County TX (New Braunfels)",         29.79,  -98.25,  180,  78000,  8.0,  380000],
-    ["Bexar County TX (San Antonio)",           29.57,  -98.50, 2100,  60000,  6.0,  260000],
-
-    // ── Atlanta Metro ─────────────────────────────────────────────────────
-    ["Forsyth County GA",                       34.23,  -84.12,  260, 110000, 14.0,  540000],
-    ["Cherokee County GA",                      34.23,  -84.47,  280,  95000, 11.0,  420000],
-    ["Cobb County GA",                          33.94,  -84.56,  780,  75000, 10.0,  400000],
-    ["Fulton County GA (Atlanta)",              33.87,  -84.47, 1070,  72000, 10.0,  440000],
-    ["Gwinnett County GA",                      33.97,  -84.01,  980,  72000,  8.0,  360000],
-    ["Fayette County GA",                       33.40,  -84.50,  120, 100000, 12.0,  440000],
-    ["Hall County GA (Gainesville)",            34.31,  -83.84,  210,  62000,  6.0,  280000],
-
-    // ── Florida ───────────────────────────────────────────────────────────
-    ["Collier County FL (Naples)",              26.13,  -81.40,  390,  82000, 15.0,  700000],
-    ["Palm Beach County FL",                    26.65,  -80.35, 1500,  72000, 11.0,  620000],
-    ["Martin County FL",                        27.20,  -80.40,  160,  72000, 10.0,  540000],
-    ["Sarasota County FL",                      27.27,  -82.47,  450,  68000, 11.0,  560000],
-    ["St. Johns County FL (Ponte Vedra)",       30.13,  -81.41,  290,  92000, 12.0,  580000],
-    ["St. Lucie County FL",                     27.38,  -80.40,  350,  60000,  6.0,  370000],
-    ["Seminole County FL",                      28.72,  -81.21,  480,  70000,  8.0,  380000],
-    ["Broward County FL (Fort Lauderdale)",     26.15,  -80.40, 1950,  62000,  7.0,  510000],
-    ["Hillsborough County FL (Tampa)",          28.06,  -82.35, 1470,  62000,  7.0,  390000],
-    ["Orange County FL (Orlando)",              28.49,  -81.32, 1440,  62000,  6.0,  380000],
-    ["Pinellas County FL (St. Pete)",           27.90,  -82.74,  970,  60000,  7.0,  390000],
-    ["Manatee County FL",                       27.47,  -82.39,  410,  65000,  8.0,  460000],
-    ["Lee County FL (Fort Myers)",              26.57,  -81.73,  770,  60000,  7.0,  440000],
-    ["Duval County FL (Jacksonville)",          30.33,  -81.66,  990,  60000,  6.0,  300000],
-    ["Miami-Dade County FL",                    25.77,  -80.21, 2700,  58000,  7.0,  580000],
-    ["Charlotte County FL (Port Charlotte)",    26.98,  -82.06,  190,  58000,  7.0,  360000],
-
-    // ── Philadelphia Metro ─────────────────────────────────────────────────
-    ["Chester County PA",                       39.97,  -75.76,  530, 100000, 14.0,  620000],
-    ["Montgomery County PA",                    40.21,  -75.37,  830,  90000, 13.0,  520000],
-    ["Bucks County PA",                         40.33,  -75.09,  640,  88000, 11.0,  500000],
-    ["Delaware County PA",                      39.91,  -75.41,  570,  78000,  9.0,  400000],
-    ["Philadelphia County PA",                  40.00,  -75.14, 1570,  52000,  6.0,  280000],
-    ["Camden County NJ (Philadelphia suburb)",  39.80,  -75.01,  510,  70000,  7.0,  320000],
-
-    // ── Baltimore ─────────────────────────────────────────────────────────
-    ["Baltimore County MD",                     39.43,  -76.62,  840,  77000,  9.0,  380000],
-    ["Baltimore City MD",                       39.28,  -76.61,  592,  52000,  6.0,  280000],
-    ["Harford County MD",                       39.55,  -76.33,  260,  85000,  9.0,  400000],
-
-    // ── Midwest ────────────────────────────────────────────────────────────
-    ["Oakland County MI (Detroit suburbs)",     42.66,  -83.38, 1270,  82000, 11.0,  380000],
-    ["Washtenaw County MI (Ann Arbor)",         42.28,  -83.73,  370,  75000, 10.0,  440000],
-    ["Macomb County MI",                        42.68,  -82.89,  880,  65000,  7.0,  260000],
-    ["Wayne County MI (Detroit)",               42.28,  -83.27, 1750,  48000,  5.0,  170000],
-    ["Livingston County MI",                    42.60,  -83.91,  200,  88000, 10.0,  380000],
-    ["Hennepin County MN (Minneapolis)",        44.97,  -93.38, 1270,  82000, 10.0,  420000],
-    ["Ramsey County MN (St. Paul)",             44.87,  -93.12,  550,  65000,  7.0,  310000],
-    ["Washington County MN",                    44.86,  -92.87,  270,  90000, 11.0,  440000],
-    ["Carver County MN",                        44.71,  -93.74,  110,  92000, 10.0,  450000],
-    ["Scott County MN",                         44.60,  -93.54,  155,  90000, 10.0,  430000],
-    ["Waukesha County WI (Milwaukee suburb)",   43.04,  -88.29,  410,  85000, 10.0,  400000],
-    ["Ozaukee County WI",                       43.41,  -87.93,   90,  85000, 11.0,  430000],
-    ["Milwaukee County WI",                     43.02,  -88.01,  954,  55000,  6.0,  220000],
-    ["Franklin County OH (Columbus)",           39.96,  -83.01, 1330,  65000,  7.0,  320000],
-    ["Delaware County OH (Columbus suburb)",    40.27,  -83.02,  220,  92000, 11.0,  430000],
-    ["Hamilton County OH (Cincinnati)",         39.19,  -84.54,  820,  65000,  8.0,  280000],
-    ["Warren County OH (Cincinnati suburb)",    39.41,  -84.19,  250,  85000, 10.0,  380000],
-    ["Cuyahoga County OH (Cleveland)",          41.42,  -81.71, 1250,  55000,  6.0,  200000],
-    ["Summit County OH (Akron)",                41.12,  -81.52,  540,  58000,  6.0,  200000],
-    ["Allegheny County PA (Pittsburgh)",        40.44,  -80.01, 1250,  65000,  8.0,  290000],
-    ["Butler County PA",                        40.86,  -79.97,  200,  72000,  7.0,  280000],
-    ["St. Louis County MO",                     38.66,  -90.42,  990,  65000,  8.0,  260000],
-    ["St. Charles County MO",                   38.79,  -90.62,  400,  85000, 10.0,  380000],
-    ["Johnson County KS (Overland Park)",       38.89,  -94.77,  620,  90000, 12.0,  420000],
-    ["Douglas County KS (Lawrence)",            38.97,  -95.24,  120,  55000,  6.0,  260000],
-    ["Douglas County NE (Omaha)",               41.29,  -96.01,  570,  63000,  7.0,  280000],
-    ["Sarpy County NE (Omaha suburb)",          41.11,  -96.11,  185,  82000,  9.0,  330000],
-    ["Hamilton County IN (Carmel/Fishers)",     40.05,  -86.05,  350,  95000, 12.0,  480000],
-    ["Marion County IN (Indianapolis)",         39.78,  -86.17,  960,  55000,  6.0,  240000],
-    ["Johnson County IN",                       39.51,  -86.10,  165,  80000,  8.0,  330000],
-
-    // ── Southeast ──────────────────────────────────────────────────────────
-    ["Williamson County TN (Nashville suburbs)", 35.90, -86.89,  260, 120000, 17.0,  680000],
-    ["Davidson County TN (Nashville)",           36.17, -86.78,  700,  68000,  8.0,  400000],
-    ["Rutherford County TN",                     35.85, -86.41,  350,  70000,  7.0,  340000],
-    ["Knox County TN (Knoxville)",               35.96, -84.01,  480,  58000,  6.0,  270000],
-    ["Hamilton County TN (Chattanooga)",         35.19, -85.19,  370,  58000,  6.0,  260000],
-    ["Shelby County TN (Memphis)",               35.18, -89.92,  940,  55000,  6.0,  210000],
-    ["Wake County NC (Raleigh)",                 35.79, -78.64, 1170,  82000, 10.0,  420000],
-    ["Durham County NC",                         35.99, -78.90,  340,  68000,  9.0,  380000],
-    ["Orange County NC (Chapel Hill)",           36.06, -79.12,  150,  72000, 10.0,  420000],
-    ["Mecklenburg County NC (Charlotte)",        35.25, -80.84, 1150,  72000,  9.0,  380000],
-    ["Union County NC",                          35.00, -80.53,  240,  80000,  9.0,  360000],
-    ["Guilford County NC (Greensboro)",          36.07, -79.79,  540,  58000,  7.0,  240000],
-    ["Forsyth County NC (Winston-Salem)",        36.13, -80.27,  380,  55000,  6.0,  240000],
-    ["Charleston County SC",                     32.79, -79.94,  420,  72000,  9.0,  480000],
-    ["Greenville County SC",                     34.84, -82.38,  550,  62000,  7.0,  310000],
-    ["Jefferson County AL (Birmingham)",         33.53, -86.80,  660,  55000,  6.0,  220000],
-    ["Shelby County AL (Birmingham suburb)",     33.26, -86.64,  230,  82000,  9.0,  360000],
-    ["East Baton Rouge Parish LA",               30.49, -91.12,  450,  58000,  7.0,  230000],
-    ["Orleans Parish LA (New Orleans)",          29.97, -90.07,  390,  50000,  6.0,  300000],
-    ["Jefferson Parish LA",                      29.82, -90.12,  430,  57000,  6.0,  280000],
-    ["Fulton County GA already listed – skip"],  // placeholder, skip
-    ["Savannah (Chatham County GA)",             32.04, -81.11,  295,  55000,  6.0,  280000],
-    ["Virginia Beach City VA",                   36.78, -76.04,  460,  72000,  8.0,  340000],
-    ["Chesterfield County VA",                   37.38, -77.60,  370,  82000,  9.0,  380000],
-    ["Henrico County VA",                        37.56, -77.41,  330,  72000,  8.0,  350000],
-
-    // ── Southwest / Mountain West ───────────────────────────────────────────
-    ["Maricopa County AZ (Phoenix)",             33.49, -112.08, 4500,  70000,  8.0,  450000],
-    ["Pima County AZ (Tucson)",                  32.15, -110.87, 1050,  55000,  6.0,  320000],
-    ["Yavapai County AZ (Prescott)",             34.56, -112.47,  235,  55000,  7.0,  420000],
-    ["Coconino County AZ (Flagstaff)",           35.52, -111.57,  145,  58000,  7.0,  440000],
-    ["Clark County NV (Las Vegas)",              36.21, -115.01, 2300,  65000,  7.0,  400000],
-    ["Washoe County NV (Reno)",                  39.60, -119.60,  490,  68000,  7.0,  520000],
-    ["Salt Lake County UT",                      40.67, -111.88, 1180,  72000,  8.0,  530000],
-    ["Utah County UT (Provo/Orem)",              40.18, -111.65,  650,  60000,  5.0,  450000],
-    ["Davis County UT",                          41.02, -112.09,  365,  78000,  8.0,  500000],
-    ["Summit County UT (Park City)",             40.76, -111.14,   42,  82000, 19.0, 1600000],
-    ["Ada County ID (Boise)",                    43.65, -116.27,  480,  68000,  8.0,  440000],
-    ["Canyon County ID",                         43.64, -116.68,  230,  58000,  5.0,  330000],
-    ["Bernalillo County NM (Albuquerque)",       35.07, -106.65,  680,  60000,  7.0,  320000],
-    ["Sandoval County NM",                       35.58, -106.88,  150,  65000,  7.0,  310000],
-
-    // ── Kansas City Metro ────────────────────────────────────────────────────
-    ["Jackson County MO (Kansas City)",          39.10,  -94.37,  700,  57000,  6.0,  230000],
-    ["Clay County MO",                           39.39,  -94.40,  254,  70000,  7.0,  280000],
-    ["Platte County MO",                         39.39,  -94.75,  105,  78000,  8.0,  340000],
-
-    // ── Minneapolis-St. Paul ──────────────────────────────────────────────────
-    ["Anoka County MN",                          45.27,  -93.29,  360,  78000,  7.0,  360000],
-    ["Wright County MN",                         45.24,  -93.98,  140,  80000,  8.0,  370000],
-    ["Olmsted County MN (Rochester)",            44.05,  -92.52,  160,  75000,  9.0,  320000],
-
-    // ── Hawaii ────────────────────────────────────────────────────────────────
-    ["Honolulu County HI",                       21.31, -157.80,  980,  90000, 10.0,  960000],
-    ["Maui County HI",                           20.79, -156.33,  165,  82000, 10.0, 1200000],
-    ["Hawaii County HI (Big Island)",            19.60, -155.50,  202,  62000,  6.0,  560000],
-
-    // ── Appalachian Low-Wealth (contrast) ────────────────────────────────────
-    ["McCreary County KY",                       36.75,  -84.42,   17,  26000,  0.4,   80000],
-    ["Breathitt County KY",                      37.57,  -83.34,   12,  27000,  0.4,   90000],
-    ["Perry County KY",                          37.23,  -83.27,   25,  26000,  0.5,   85000],
-    ["Lee County VA",                            36.72,  -83.12,   25,  31000,  0.8,  110000],
-    ["Holmes County MS",                         33.10,  -90.04,   18,  22000,  0.3,   80000],
-    ["Leflore County MS",                        33.51,  -90.31,   29,  25000,  0.4,   80000],
-    ["Starr County TX",                          26.57,  -98.77,   67,  24000,  0.4,   90000],
-    ["Zapata County TX",                         27.01,  -99.15,   14,  27000,  0.4,   95000],
-    ["Zavala County TX",                         28.90,  -99.76,   12,  26000,  0.3,   80000],
-    ["Oglala Lakota County SD (Pine Ridge)",     43.27, -102.55,   14,  26000,  0.3,   80000],
-    ["Buffalo County SD",                        44.08, -100.00,    2,  22000,  0.3,   70000],
-    ["Ziebach County SD",                        45.04, -101.66,    3,  27000,  0.3,   80000],
-    ["Apache County AZ",                         35.40, -109.49,   72,  28000,  0.5,   85000],
-    ["Navajo County AZ",                         35.40, -110.30,  108,  30000,  0.6,  100000],
-    ["Presidio County TX",                       29.90, -104.32,    7,  25000,  0.3,   90000],
-    ["Hancock County MS",                        30.40,  -89.51,   51,  48000,  3.0,  210000],
+  //  [name, lat, lng, populationK, medianIncome, highEarnerPct, medianHomeValue]
+  // ═══════════════════════════════════════════════════════════════════
+  const RAW = [
+    ["Teton WY (Jackson Hole)",             43.60,-110.79,  24, 80000,22.0,2100000],
+    ["Pitkin CO (Aspen)",                   39.23,-106.95,  18, 76000,24.0,2500000],
+    ["Nantucket MA",                        41.28, -70.10,  14, 95000,26.0,1900000],
+    ["Dukes MA (Martha's Vineyard)",        41.40, -70.62,  17, 80000,22.0,1600000],
+    ["Eagle CO (Vail/Beaver Creek)",        39.65,-106.83,  56, 82000,20.0,1900000],
+    ["Blaine ID (Sun Valley)",              43.38,-114.39,  23, 70000,19.0,1300000],
+    ["Summit CO (Breckenridge)",            39.55,-106.03,  32, 82000,16.0,1000000],
+    ["Summit UT (Park City)",               40.76,-111.14,  42, 82000,19.0,1600000],
+    ["Routt CO (Steamboat Springs)",        40.50,-106.97,  25, 72000,14.0, 900000],
+    ["Santa Clara CA (Silicon Valley)",     37.35,-121.97,1960,140000,27.0,1600000],
+    ["San Mateo CA",                        37.57,-122.32, 740,128000,25.0,1700000],
+    ["San Francisco CA",                    37.78,-122.42, 873,130000,28.0,1400000],
+    ["Marin CA",                            38.09,-122.74, 259,140000,26.0,1600000],
+    ["Contra Costa CA",                     37.90,-121.97,1170,105000,13.0, 880000],
+    ["Alameda CA",                          37.65,-121.92,1680, 95000,13.0,1050000],
+    ["Santa Cruz CA",                       36.97,-122.03, 270, 88000,11.0,1100000],
+    ["Sonoma CA",                           38.44,-122.96, 490, 78000, 9.0, 820000],
+    ["Napa CA",                             38.50,-122.37, 140, 82000,11.0, 970000],
+    ["Monterey CA",                         36.60,-121.90, 435, 72000, 8.0, 780000],
+    ["Loudoun VA",                          39.09, -77.64, 427,152000,23.0, 790000],
+    ["Falls Church VA",                     38.88, -77.17,  15,148000,24.0, 920000],
+    ["Los Alamos NM",                       35.88,-106.31,  20,138000,21.0, 460000],
+    ["Howard MD",                           39.25, -76.88, 336,130000,19.0, 620000],
+    ["Douglas CO",                          39.33,-104.97, 370,130000,18.0, 720000],
+    ["Fairfax VA",                          38.85, -77.28,1150,115000,18.0, 720000],
+    ["Arlington VA",                        38.88, -77.10, 238,120000,21.0, 780000],
+    ["Alexandria VA",                       38.82, -77.08, 160,108000,18.0, 700000],
+    ["Montgomery MD",                       39.14, -77.20,1060,112000,18.0, 680000],
+    ["Prince William VA",                   38.70, -77.47, 490,100000,12.0, 530000],
+    ["Anne Arundel MD",                     38.99, -76.54, 590, 98000,12.0, 520000],
+    ["Frederick MD",                        39.46, -77.41, 280, 95000,11.0, 480000],
+    ["Calvert MD",                          38.53, -76.51,  95, 95000,11.0, 490000],
+    ["New York NY (Manhattan)",             40.79, -73.97,1629, 93570,20.0,1200000],
+    ["Westchester NY",                      41.13, -73.77,1000,110000,16.0, 780000],
+    ["Nassau NY",                           40.74, -73.59,1380,112000,14.0, 720000],
+    ["Fairfield CT (Greenwich)",            41.18, -73.42, 960,115000,19.0, 740000],
+    ["Rockland NY",                         41.14, -74.01, 340, 90000,11.0, 580000],
+    ["Putnam NY",                           41.43, -73.75, 100,100000,12.0, 580000],
+    ["Suffolk NY (Long Island E)",          40.91, -72.90,1540, 95000,11.0, 620000],
+    ["Queens NY",                           40.71, -73.82,2400, 68000, 7.0, 680000],
+    ["Kings NY (Brooklyn)",                 40.65, -73.95,2700, 62000, 8.0, 780000],
+    ["Bronx NY",                            40.84, -73.87,1380, 37000, 2.0, 380000],
+    ["Richmond NY (Staten Island)",         40.58, -74.15, 490, 76000, 8.0, 580000],
+    ["Hunterdon NJ",                        40.53, -74.92, 130,122000,17.0, 650000],
+    ["Morris NJ",                           40.86, -74.54, 509,118000,17.0, 640000],
+    ["Somerset NJ",                         40.56, -74.65, 340,116000,16.0, 630000],
+    ["Bergen NJ",                           40.93, -74.07, 950,100000,14.0, 650000],
+    ["Monmouth NJ",                         40.29, -74.25, 640, 92000,12.0, 580000],
+    ["Middlesex NJ",                        40.44, -74.39, 860, 95000,12.0, 520000],
+    ["Union NJ",                            40.66, -74.28, 570, 88000,11.0, 530000],
+    ["Essex NJ",                            40.79, -74.25, 830, 75000, 9.0, 470000],
+    ["Middlesex MA",                        42.46, -71.32,1640,105000,15.0, 740000],
+    ["Norfolk MA",                          42.17, -71.18, 700,105000,15.0, 700000],
+    ["Essex MA",                            42.63, -70.93, 800, 85000,10.0, 580000],
+    ["Plymouth MA",                         41.95, -70.73, 530, 88000, 9.0, 560000],
+    ["Worcester MA",                        42.27, -71.80, 840, 80000, 8.0, 440000],
+    ["Bristol MA",                          41.77, -71.09, 560, 72000, 7.0, 390000],
+    ["Newport RI",                          41.52, -71.31,  84, 78000,12.0, 650000],
+    ["Providence RI",                       41.82, -71.45, 640, 65000, 7.0, 360000],
+    ["Litchfield CT",                       41.78, -73.24, 185, 82000,11.0, 400000],
+    ["New Haven CT",                        41.35, -72.92, 860, 75000, 9.0, 380000],
+    ["Hartford CT",                         41.74, -72.73, 890, 75000, 9.0, 350000],
+    ["DuPage IL",                           41.85, -88.10, 940, 88000,13.0, 460000],
+    ["Lake IL",                             42.33, -87.87, 710, 88000,12.0, 440000],
+    ["McHenry IL",                          42.33, -88.42, 310, 88000,10.0, 380000],
+    ["Will IL",                             41.44, -88.05, 700, 82000, 9.0, 340000],
+    ["Kane IL",                             41.93, -88.43, 530, 78000, 8.0, 320000],
+    ["Cook IL (Chicago)",                   41.84, -87.82,5270, 68000,10.0, 380000],
+    ["King WA (Seattle)",                   47.49,-122.00,2300,102000,16.0, 940000],
+    ["Snohomish WA",                        48.05,-121.76, 860, 92000,10.0, 740000],
+    ["Clark WA (Vancouver)",                45.79,-122.49, 510, 75000, 7.0, 500000],
+    ["Pierce WA (Tacoma)",                  47.24,-122.44, 930, 72000, 8.0, 530000],
+    ["Thurston WA (Olympia)",               47.04,-122.89, 300, 72000, 7.0, 440000],
+    ["Washington OR (Hillsboro)",           45.55,-122.97, 620, 88000,11.0, 560000],
+    ["Multnomah OR (Portland)",             45.55,-122.64, 820, 72000,10.0, 540000],
+    ["Clackamas OR",                        45.23,-122.58, 430, 85000,10.0, 520000],
+    ["Deschutes OR (Bend)",                 44.05,-121.31, 205, 72000, 9.0, 680000],
+    ["Lane OR (Eugene)",                    44.10,-123.18, 380, 58000, 6.0, 420000],
+    ["Boulder CO",                          40.07,-105.36, 330, 88000,13.0, 800000],
+    ["Denver CO",                           39.76,-104.88, 720, 80000,10.0, 600000],
+    ["Jefferson CO",                        39.58,-105.24, 580, 88000,11.0, 600000],
+    ["Arapahoe CO",                         39.65,-104.67, 660, 82000,10.0, 540000],
+    ["Larimer CO (Fort Collins)",           40.53,-105.19, 370, 78000, 8.0, 480000],
+    ["El Paso CO (Colorado Springs)",       38.84,-104.52, 740, 68000, 7.0, 380000],
+    ["Adams CO",                            39.87,-104.34, 530, 70000, 5.0, 440000],
+    ["Orange CA",                           33.74,-117.88,3190, 90000,13.0,1050000],
+    ["Ventura CA",                          34.42,-119.07, 850, 88000,10.0, 780000],
+    ["Los Angeles CA",                      34.05,-118.24,10040,75000,10.0, 830000],
+    ["San Bernardino CA",                   34.32,-116.44,2200, 62000, 5.0, 380000],
+    ["Riverside CA",                        33.99,-117.37,2500, 68000, 5.0, 450000],
+    ["San Diego CA",                        32.82,-117.14,3340, 85000,11.0, 940000],
+    ["Placer CA",                           39.07,-121.02, 430, 95000,13.0, 700000],
+    ["El Dorado CA",                        38.69,-120.54, 190, 88000,12.0, 700000],
+    ["Sacramento CA",                       38.58,-121.49,1570, 72000, 7.0, 520000],
+    ["Kern CA (Bakersfield)",               35.37,-118.99, 900, 58000, 4.0, 320000],
+    ["Fresno CA",                           36.75,-119.77,1020, 55000, 5.0, 340000],
+    ["Tulare CA",                           36.22,-119.09, 475, 48000, 3.0, 270000],
+    ["Imperial CA",                         33.04,-115.56, 185, 42000, 2.0, 230000],
+    ["Collin TX (Plano/Frisco)",            33.19, -96.57,1070,100000,14.0, 540000],
+    ["Denton TX",                           33.21, -97.13, 930, 88000,10.0, 440000],
+    ["Rockwall TX",                         32.85, -96.42, 115,100000,13.0, 460000],
+    ["Tarrant TX (Fort Worth)",             32.77, -97.29,2200, 65000, 7.0, 340000],
+    ["Dallas TX",                           32.85, -96.88,2640, 62000, 8.0, 360000],
+    ["Fort Bend TX (Sugar Land)",           29.61, -95.72, 810, 90000,11.0, 380000],
+    ["Montgomery TX (The Woodlands)",       30.30, -95.59, 650, 82000, 9.0, 360000],
+    ["Harris TX (Houston)",                 29.85, -95.40,4760, 62000, 7.0, 260000],
+    ["Williamson TX (Round Rock)",          30.68, -97.60, 740, 88000,10.0, 440000],
+    ["Travis TX (Austin)",                  30.33, -97.77,1280, 78000,10.0, 580000],
+    ["Hays TX",                             29.96, -98.03, 280, 75000, 7.0, 400000],
+    ["Comal TX (New Braunfels)",            29.79, -98.25, 180, 78000, 8.0, 380000],
+    ["Bexar TX (San Antonio)",              29.57, -98.50,2100, 60000, 6.0, 260000],
+    ["Forsyth GA (N Atlanta)",              34.23, -84.12, 260,110000,14.0, 540000],
+    ["Cherokee GA",                         34.23, -84.47, 280, 95000,11.0, 420000],
+    ["Cobb GA",                             33.94, -84.56, 780, 75000,10.0, 400000],
+    ["Fulton GA (Atlanta)",                 33.87, -84.47,1070, 72000,10.0, 440000],
+    ["Gwinnett GA",                         33.97, -84.01, 980, 72000, 8.0, 360000],
+    ["Fayette GA",                          33.40, -84.50, 120,100000,12.0, 440000],
+    ["Collier FL (Naples)",                 26.13, -81.40, 390, 82000,15.0, 700000],
+    ["Palm Beach FL",                       26.65, -80.35,1500, 72000,11.0, 620000],
+    ["Sarasota FL",                         27.27, -82.47, 450, 68000,11.0, 560000],
+    ["St. Johns FL (Ponte Vedra)",          30.13, -81.41, 290, 92000,12.0, 580000],
+    ["Broward FL (Fort Lauderdale)",        26.15, -80.40,1950, 62000, 7.0, 510000],
+    ["Hillsborough FL (Tampa)",             28.06, -82.35,1470, 62000, 7.0, 390000],
+    ["Manatee FL",                          27.47, -82.39, 410, 65000, 8.0, 460000],
+    ["Pinellas FL (St. Pete)",              27.90, -82.74, 970, 60000, 7.0, 390000],
+    ["Orange FL (Orlando)",                 28.49, -81.32,1440, 62000, 6.0, 380000],
+    ["Seminole FL",                         28.72, -81.21, 480, 70000, 8.0, 380000],
+    ["Lee FL (Fort Myers)",                 26.57, -81.73, 770, 60000, 7.0, 440000],
+    ["Duval FL (Jacksonville)",             30.33, -81.66, 990, 60000, 6.0, 300000],
+    ["Miami-Dade FL",                       25.77, -80.21,2700, 58000, 7.0, 580000],
+    ["Chester PA",                          39.97, -75.76, 530,100000,14.0, 620000],
+    ["Montgomery PA",                       40.21, -75.37, 830, 90000,13.0, 520000],
+    ["Bucks PA",                            40.33, -75.09, 640, 88000,11.0, 500000],
+    ["Delaware PA",                         39.91, -75.41, 570, 78000, 9.0, 400000],
+    ["Philadelphia PA",                     40.00, -75.14,1570, 52000, 6.0, 280000],
+    ["Baltimore County MD",                 39.43, -76.62, 840, 77000, 9.0, 380000],
+    ["Baltimore City MD",                   39.28, -76.61, 592, 52000, 6.0, 280000],
+    ["Harford MD",                          39.55, -76.33, 260, 85000, 9.0, 400000],
+    ["Oakland MI (Detroit suburb)",         42.66, -83.38,1270, 82000,11.0, 380000],
+    ["Washtenaw MI (Ann Arbor)",            42.28, -83.73, 370, 75000,10.0, 440000],
+    ["Livingston MI",                       42.60, -83.91, 200, 88000,10.0, 380000],
+    ["Macomb MI",                           42.68, -82.89, 880, 65000, 7.0, 260000],
+    ["Wayne MI (Detroit)",                  42.28, -83.27,1750, 48000, 5.0, 170000],
+    ["Hennepin MN (Minneapolis)",           44.97, -93.38,1270, 82000,10.0, 420000],
+    ["Washington MN",                       44.86, -92.87, 270, 90000,11.0, 440000],
+    ["Carver MN",                           44.71, -93.74, 110, 92000,10.0, 450000],
+    ["Ramsey MN (St. Paul)",               44.87, -93.12, 550, 65000, 7.0, 310000],
+    ["Waukesha WI",                         43.04, -88.29, 410, 85000,10.0, 400000],
+    ["Ozaukee WI",                          43.41, -87.93,  90, 85000,11.0, 430000],
+    ["Milwaukee WI",                        43.02, -88.01, 954, 55000, 6.0, 220000],
+    ["Franklin OH (Columbus)",              39.96, -83.01,1330, 65000, 7.0, 320000],
+    ["Delaware OH (Columbus suburb)",       40.27, -83.02, 220, 92000,11.0, 430000],
+    ["Hamilton OH (Cincinnati)",            39.19, -84.54, 820, 65000, 8.0, 280000],
+    ["Warren OH (Cincinnati suburb)",       39.41, -84.19, 250, 85000,10.0, 380000],
+    ["Cuyahoga OH (Cleveland)",             41.42, -81.71,1250, 55000, 6.0, 200000],
+    ["Allegheny PA (Pittsburgh)",           40.44, -80.01,1250, 65000, 8.0, 290000],
+    ["St. Louis County MO",                38.66, -90.42, 990, 65000, 8.0, 260000],
+    ["St. Charles MO",                      38.79, -90.62, 400, 85000,10.0, 380000],
+    ["Johnson KS (Overland Park)",          38.89, -94.77, 620, 90000,12.0, 420000],
+    ["Douglas NE (Omaha)",                  41.29, -96.01, 570, 63000, 7.0, 280000],
+    ["Sarpy NE (Omaha suburb)",             41.11, -96.11, 185, 82000, 9.0, 330000],
+    ["Hamilton IN (Carmel)",               40.05, -86.05, 350, 95000,12.0, 480000],
+    ["Marion IN (Indianapolis)",            39.78, -86.17, 960, 55000, 6.0, 240000],
+    ["Williamson TN (Nashville suburb)",    35.90, -86.89, 260,120000,17.0, 680000],
+    ["Davidson TN (Nashville)",             36.17, -86.78, 700, 68000, 8.0, 400000],
+    ["Rutherford TN",                       35.85, -86.41, 350, 70000, 7.0, 340000],
+    ["Knox TN (Knoxville)",                 35.96, -84.01, 480, 58000, 6.0, 270000],
+    ["Hamilton TN (Chattanooga)",           35.19, -85.19, 370, 58000, 6.0, 260000],
+    ["Shelby TN (Memphis)",                 35.18, -89.92, 940, 55000, 6.0, 210000],
+    ["Wake NC (Raleigh)",                   35.79, -78.64,1170, 82000,10.0, 420000],
+    ["Durham NC",                           35.99, -78.90, 340, 68000, 9.0, 380000],
+    ["Orange NC (Chapel Hill)",             36.06, -79.12, 150, 72000,10.0, 420000],
+    ["Mecklenburg NC (Charlotte)",          35.25, -80.84,1150, 72000, 9.0, 380000],
+    ["Union NC",                            35.00, -80.53, 240, 80000, 9.0, 360000],
+    ["Charleston SC",                       32.79, -79.94, 420, 72000, 9.0, 480000],
+    ["Greenville SC",                       34.84, -82.38, 550, 62000, 7.0, 310000],
+    ["Shelby AL (Birmingham suburb)",       33.26, -86.64, 230, 82000, 9.0, 360000],
+    ["Jefferson AL (Birmingham)",           33.53, -86.80, 660, 55000, 6.0, 220000],
+    ["East Baton Rouge LA",                 30.49, -91.12, 450, 58000, 7.0, 230000],
+    ["Orleans LA (New Orleans)",            29.97, -90.07, 390, 50000, 6.0, 300000],
+    ["Jefferson LA",                        29.82, -90.12, 430, 57000, 6.0, 280000],
+    ["Virginia Beach VA",                   36.78, -76.04, 460, 72000, 8.0, 340000],
+    ["Chesterfield VA",                     37.38, -77.60, 370, 82000, 9.0, 380000],
+    ["Maricopa AZ (Phoenix)",               33.49,-112.08,4500, 70000, 8.0, 450000],
+    ["Pima AZ (Tucson)",                    32.15,-110.87,1050, 55000, 6.0, 320000],
+    ["Coconino AZ (Flagstaff)",             35.52,-111.57, 145, 58000, 7.0, 440000],
+    ["Clark NV (Las Vegas)",                36.21,-115.01,2300, 65000, 7.0, 400000],
+    ["Washoe NV (Reno)",                    39.60,-119.60, 490, 68000, 7.0, 520000],
+    ["Salt Lake UT",                        40.67,-111.88,1180, 72000, 8.0, 530000],
+    ["Utah UT (Provo)",                     40.18,-111.65, 650, 60000, 5.0, 450000],
+    ["Davis UT",                            41.02,-112.09, 365, 78000, 8.0, 500000],
+    ["Ada ID (Boise)",                      43.65,-116.27, 480, 68000, 8.0, 440000],
+    ["Bernalillo NM (Albuquerque)",         35.07,-106.65, 680, 60000, 7.0, 320000],
+    ["Honolulu HI",                         21.31,-157.80, 980, 90000,10.0, 960000],
+    ["Maui HI",                             20.79,-156.33, 165, 82000,10.0,1200000],
+    // ── Low-wealth contrast (creates valleys) ──
+    ["McCreary KY (Appalachia)",            36.75, -84.42,  17, 26000, 0.4,  80000],
+    ["Breathitt KY",                        37.57, -83.34,  12, 27000, 0.4,  90000],
+    ["Perry KY",                            37.23, -83.27,  25, 26000, 0.5,  85000],
+    ["Harlan KY",                           36.84, -83.23,  27, 28000, 0.5,  88000],
+    ["Clay KY",                             37.15, -83.72,  20, 25000, 0.4,  80000],
+    ["Lee VA (SW Virginia)",                36.72, -83.12,  25, 31000, 0.8, 110000],
+    ["Holmes MS (Delta)",                   33.10, -90.04,  18, 22000, 0.3,  80000],
+    ["Leflore MS (Delta)",                  33.51, -90.31,  29, 25000, 0.4,  80000],
+    ["Humphreys MS (Delta)",                33.11, -90.54,   8, 20000, 0.3,  72000],
+    ["Starr TX (Rio Grande)",               26.57, -98.77,  67, 24000, 0.4,  90000],
+    ["Zavala TX",                           28.90, -99.76,  12, 26000, 0.3,  80000],
+    ["Presidio TX",                         29.90,-104.32,   7, 25000, 0.3,  90000],
+    ["Oglala Lakota SD (Pine Ridge)",       43.27,-102.55,  14, 26000, 0.3,  80000],
+    ["Buffalo SD",                          44.08,-100.00,   2, 22000, 0.3,  70000],
+    ["Apache AZ (Navajo Nation)",           35.40,-109.49,  72, 28000, 0.5,  85000],
+    ["Wolfe KY",                            37.77, -83.48,   7, 23000, 0.3,  75000],
+    ["Owsley KY",                           37.37, -83.67,   5, 21000, 0.3,  72000],
+    ["Issaquena MS",                        32.79, -90.97,   1, 19000, 0.2,  65000],
+    ["Quitman MS",                          33.96, -89.97,   7, 24000, 0.3,  75000],
+    ["Lowndes AL (Black Belt)",             32.15, -86.64,  10, 28000, 0.4,  85000],
+    ["Wilcox AL (Black Belt)",              31.99, -87.31,  11, 27000, 0.4,  82000],
+    ["Sioux SD",                            43.27,-102.00,  13, 28000, 0.4,  80000],
   ];
 
-  // ═══════════════════════════════════════════════════════════════════════
-  //  PROCESS COUNTIES — filter out placeholder rows, compute wealthScore
-  // ═══════════════════════════════════════════════════════════════════════
-  const COUNTIES = RAW_COUNTIES
-    .filter(r => r.length === 7 && typeof r[0] === 'string' && !r[0].includes('skip'))
-    .map(([name, lat, lng, popK, medianIncome, highEarnerPct, medianHomeValue]) => {
-      const iScore = Math.min(medianIncome   / 160000,   1);
-      const eScore = Math.min(highEarnerPct  / 30,       1);
-      const hScore = Math.min(medianHomeValue / 2500000, 1);
-      const wealthScore = Math.round((iScore * 0.35 + eScore * 0.40 + hScore * 0.25) * 100);
-      return { name, lat, lng, population: popK * 1000, medianIncome, highEarnerPct, medianHomeValue, wealthScore };
-    });
+  // ═══════════════════════════════════════════════════════════════════
+  //  PROCESS COUNTIES
+  // ═══════════════════════════════════════════════════════════════════
+  const COUNTIES = RAW.map(([name, lat, lng, popK, medianIncome, highEarnerPct, medianHomeValue]) => {
+    const wealthScore = Math.round(
+      (Math.min(medianIncome / 160000, 1)) * 35 +
+      (Math.min(highEarnerPct / 30, 1))   * 40 +
+      (Math.min(medianHomeValue / 2500000, 1)) * 25
+    );
+    return { name, lat, lng, population: popK * 1000, medianIncome, highEarnerPct, medianHomeValue, wealthScore };
+  });
 
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
   //  METRIC CONFIG
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
   const METRICS = {
-    wealthScore:     { label: 'Composite Wealth Score',       max: 100,     fmt: v => v.toFixed(0) + ' / 100' },
-    medianIncome:    { label: 'Median Household Income',      max: 160000,  fmt: v => '$' + Math.round(v).toLocaleString() },
-    highEarnerPct:   { label: 'High Earner Density ($200k+)', max: 30,      fmt: v => v.toFixed(1) + '%' },
-    medianHomeValue: { label: 'Median Home Value',            max: 2500000, fmt: v => '$' + Math.round(v).toLocaleString() },
+    wealthScore:     { label: 'Composite Wealth Score',        max: 100,     fmt: v => v.toFixed(1) + ' / 100' },
+    medianIncome:    { label: 'Median Household Income',       max: 160000,  fmt: v => '$' + Math.round(v).toLocaleString() },
+    highEarnerPct:   { label: 'High Earner Density ($200k+)',  max: 30,      fmt: v => v.toFixed(2) + '%' },
+    medianHomeValue: { label: 'Median Home Value',             max: 2500000, fmt: v => '$' + Math.round(v).toLocaleString() },
   };
+  const METRIC_KEYS = Object.keys(METRICS);
 
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
   //  STATE
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
   let currentMetric  = 'wealthScore';
-  let elevMultiplier = 46;
-  let colOpacity     = 0.88;
-  let GRIDS          = {};   // pre-computed surface per metric
-  let currentGrid    = [];   // active grid reference
+  let elevMultiplier = 60;
+  let colOpacity     = 0.90;
+  let GRID = null;  // { cells, meta }
 
-  // ═══════════════════════════════════════════════════════════════════════
-  //  GAUSSIAN WEALTH SURFACE COMPUTATION
+  // ═══════════════════════════════════════════════════════════════════
+  //  GAUSSIAN SURFACE — single pass, all metrics
   //
-  //  For each grid point, surface(lat, lng) = Σ county_i × Gaussian(d_i, σ_i)
-  //  σ is scaled with population so large metros cast a wide influence hill.
-  //  Result is normalized 0–100 within each metric.
-  // ═══════════════════════════════════════════════════════════════════════
-  const GRID_STEP  = 0.28;  // degrees — ~28–30km at US latitudes
-  const LAT_MIN    = 24.4,  LAT_MAX = 49.4;
-  const LNG_MIN    = -124.8, LNG_MAX = -66.9;
-  const THRESHOLD  = 0.4;   // minimum raw value to keep point (removes ocean/empty)
+  //  Each county casts a Gaussian "hill" (or "pit" for poor counties).
+  //  sigma scales with sqrt(population) so large metros have wide influence.
+  //  We compute weighted-average metric values per grid cell, then derive
+  //  deviation from the surface median for bidirectional Z encoding.
+  // ═══════════════════════════════════════════════════════════════════
+  const GRID_STEP = 0.15;       // ~15km spacing
+  const LAT_MIN = 24.4, LAT_MAX = 49.4;
+  const LNG_MIN = -124.8, LNG_MAX = -66.9;
+  const ELEV_FACTOR = 1200;     // meters per unit at elevMultiplier=1
 
-  function sigma(county) {
-    // Sigma in degrees: wider hill for more populous metros
-    return Math.max(0.30, Math.min(3.0, 0.28 + Math.sqrt(county.population / 1e6) * 0.95));
+  function countyS(c) {
+    return Math.max(0.28, Math.min(2.8, 0.28 + Math.sqrt(c.population / 1e6) * 0.95));
   }
 
-  function computeGrid(metricKey) {
-    const maxMetric = METRICS[metricKey].max;
-    const cells = [];
-    let maxRaw = 0;
-
+  function buildGrid() {
+    // 1. Allocate flat arrays for speed
+    const lats = [], lngs = [];
     for (let lat = LAT_MIN; lat <= LAT_MAX; lat += GRID_STEP) {
       for (let lng = LNG_MIN; lng <= LNG_MAX; lng += GRID_STEP) {
-        let surface = 0;
-        for (const c of COUNTIES) {
-          const normVal = Math.min(c[metricKey] / maxMetric, 1) * 100;
-          const dx = lng - c.lng, dy = lat - c.lat;
-          const d2 = dx * dx + dy * dy;
-          const s = sigma(c);
-          surface += normVal * Math.exp(-d2 / (2 * s * s));
-        }
-        if (surface > THRESHOLD) {
-          cells.push({ lat, lng, raw: surface });
-          if (surface > maxRaw) maxRaw = surface;
-        }
+        lats.push(lat); lngs.push(lng);
+      }
+    }
+    const N = lats.length;
+    const W  = new Float64Array(N);  // total Gaussian weight
+    const sW = new Float64Array(N);  // wealthScore weighted sum
+    const sI = new Float64Array(N);  // medianIncome weighted sum
+    const sE = new Float64Array(N);  // highEarnerPct weighted sum
+    const sH = new Float64Array(N);  // medianHomeValue weighted sum
+
+    // 2. For each county, scatter Gaussian onto nearby cells
+    for (const c of COUNTIES) {
+      const s  = countyS(c);
+      const cut = 4.5 * s;
+      const cut2 = cut * cut;
+      const inv2s2 = 1.0 / (2 * s * s);
+
+      for (let i = 0; i < N; i++) {
+        const dx = lngs[i] - c.lng;
+        if (dx > cut || dx < -cut) continue;
+        const dy = lats[i] - c.lat;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= cut2) continue;
+        const gw = Math.exp(-d2 * inv2s2);
+        W[i]  += gw;
+        sW[i] += c.wealthScore    * gw;
+        sI[i] += c.medianIncome   * gw;
+        sE[i] += c.highEarnerPct  * gw;
+        sH[i] += c.medianHomeValue * gw;
       }
     }
 
-    // Normalize to 0–100
-    return cells.map(p => ({ lat: p.lat, lng: p.lng, score: (p.raw / maxRaw) * 100 }));
-  }
-
-  function precomputeGrids() {
-    for (const key of Object.keys(METRICS)) {
-      GRIDS[key] = computeGrid(key);
+    // 3. Collect cells with data, compute weighted averages
+    const cells = [];
+    for (let i = 0; i < N; i++) {
+      if (W[i] < 0.15) continue;
+      cells.push({
+        lat: lats[i], lng: lngs[i],
+        wealthScore:     sW[i] / W[i],
+        medianIncome:    sI[i] / W[i],
+        highEarnerPct:   sE[i] / W[i],
+        medianHomeValue: sH[i] / W[i],
+      });
     }
-    currentGrid = GRIDS[currentMetric];
+
+    // 4. Compute median and max absolute deviation per metric
+    const meta = {};
+    for (const m of METRIC_KEYS) {
+      const vals = cells.map(c => c[m]).sort((a, b) => a - b);
+      const median = vals[Math.floor(vals.length / 2)];
+      let maxAbs = 0;
+      for (const v of vals) { const a = Math.abs(v - median); if (a > maxAbs) maxAbs = a; }
+      meta[m] = { median, maxAbs };
+    }
+
+    // 5. Pre-bake devNorm per cell per metric  → avoids per-frame division
+    for (const c of cells) {
+      for (const m of METRIC_KEYS) {
+        const { median, maxAbs } = meta[m];
+        c['d_' + m] = maxAbs > 0 ? Math.max(-1, Math.min(1, (c[m] - median) / maxAbs)) : 0;
+      }
+    }
+
+    return { cells, meta };
   }
 
-  // ═══════════════════════════════════════════════════════════════════════
-  //  COLOR SCALE  dark-green → lime → gold
-  // ═══════════════════════════════════════════════════════════════════════
-  const STOPS = [
-    [0.00, [8,  42,  20, 130]],
-    [0.22, [0, 130,  45, 165]],
-    [0.45, [20, 215,  50, 192]],
-    [0.68, [130, 255,  20, 212]],
-    [0.85, [210, 255,   0, 228]],
-    [1.00, [255, 195,   0, 244]],
+  // ═══════════════════════════════════════════════════════════════════
+  //  BIDIRECTIONAL COLOR SCALE
+  //  devNorm -1 = deep poverty (dark red)
+  //  devNorm  0 = national median (pale yellow-green)
+  //  devNorm +1 = elite wealth (dark forest green)
+  // ═══════════════════════════════════════════════════════════════════
+  const CSTOPS = [
+    [-1.00, [145,  8,  8, 240]],
+    [-0.70, [200, 45,  0, 228]],
+    [-0.40, [230,110,  0, 215]],
+    [-0.12, [245,210,  0, 200]],
+    [ 0.00, [205,225,105, 192]],
+    [ 0.12, [100,205, 55, 200]],
+    [ 0.40, [ 25,155, 45, 215]],
+    [ 0.70, [  8,105, 30, 228]],
+    [ 1.00, [  3, 55, 15, 240]],
   ];
 
-  function lerp(a, b, t) { return a + (b - a) * t; }
-
-  function wealthColor(score) {
-    const t = Math.max(0, Math.min(1, score / 100));
-    let lo = STOPS[0], hi = STOPS[STOPS.length - 1];
-    for (let i = 0; i < STOPS.length - 1; i++) {
-      if (t >= STOPS[i][0] && t <= STOPS[i + 1][0]) { lo = STOPS[i]; hi = STOPS[i + 1]; break; }
+  function devColor(d) {
+    const t = Math.max(-1, Math.min(1, d));
+    let lo = CSTOPS[0], hi = CSTOPS[CSTOPS.length - 1];
+    for (let i = 0; i < CSTOPS.length - 1; i++) {
+      if (t >= CSTOPS[i][0] && t <= CSTOPS[i + 1][0]) { lo = CSTOPS[i]; hi = CSTOPS[i + 1]; break; }
     }
     const u = lo[0] === hi[0] ? 0 : (t - lo[0]) / (hi[0] - lo[0]);
-    return lo[1].map((v, i) => Math.round(lerp(v, hi[1][i], u)));
+    return lo[1].map((v, i) => Math.round(v + (hi[1][i] - v) * u));
   }
 
-  // ═══════════════════════════════════════════════════════════════════════
-  //  MAP INIT
-  // ═══════════════════════════════════════════════════════════════════════
+  function getElevation(d) {
+    // devNorm -1 → elevation ~0 (valley at map surface)
+    // devNorm  0 → elevation = 0.5 * elevMultiplier * ELEV_FACTOR  (median plane)
+    // devNorm +1 → elevation = elevMultiplier * ELEV_FACTOR         (peak)
+    const dn = d['d_' + currentMetric];
+    return (0.5 + 0.5 * dn) * elevMultiplier * ELEV_FACTOR;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  MAP
+  // ═══════════════════════════════════════════════════════════════════
   const map = new maplibregl.Map({
     container: 'map',
     style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-    center:  [-98.5, 38.8],
-    zoom:    3.85,
-    pitch:   52,
-    bearing: -3,
-    antialias: true,
+    center: [-98.5, 38.8], zoom: 3.85, pitch: 52, bearing: -3, antialias: true,
   });
-
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
 
-  // ═══════════════════════════════════════════════════════════════════════
-  //  DECK.GL OVERLAY
-  // ═══════════════════════════════════════════════════════════════════════
   const deckOverlay = new deck.MapboxOverlay({ interleaved: true, layers: [] });
   map.addControl(deckOverlay);
 
-  // Column radius in meters — sized to slightly overlap grid spacing
-  // creating a continuous faceted terrain surface
-  const COL_RADIUS = 16500;
-
   function getLayers() {
-    return [
-      new deck.ColumnLayer({
-        id: 'wealth-surface',
-        data: currentGrid,
-        diskResolution: 6,
-        radius: COL_RADIUS,
-        extruded: true,
-        elevationScale: 1,
-        getPosition:  d => [d.lng, d.lat],
-        getElevation: d => (d.score / 100) * elevMultiplier * 900,
-        getFillColor: d => wealthColor(d.score),
-        getLineColor: [255, 255, 255, 8],
-        lineWidthMinPixels: 0,
-        opacity: colOpacity,
-        pickable: true,
-        onHover: handleHover,
-        onClick: handleClick,
-        material: {
-          ambient:       0.55,   // raise ambient so dark faces are visible
-          diffuse:       0.65,
-          shininess:     28,
-          specularColor: [60, 180, 80],
-        },
-        transitions: {
-          getElevation: { duration: 750, easing: t => t < 0.5 ? 2*t*t : -1+(4-2*t)*t },
-          getFillColor: { duration: 550 },
-        },
-        updateTriggers: {
-          getElevation: [currentMetric, elevMultiplier],
-          getFillColor: [currentMetric],
-        },
-      }),
-    ];
+    return [new deck.ColumnLayer({
+      id: 'wealth-surface',
+      data: GRID.cells,
+      diskResolution: 16,   // smooth circle — no hex look
+      radius: 3800,         // 3.8km — point matrix with visible gaps at national zoom
+      extruded: true,
+      elevationScale: 1,
+      getPosition:  d => [d.lng, d.lat],
+      getElevation,
+      getFillColor: d => devColor(d['d_' + currentMetric]),
+      getLineColor: [0, 0, 0, 0],
+      lineWidthMinPixels: 0,
+      opacity: colOpacity,
+      pickable: true,
+      onHover: handleHover,
+      onClick: handleClick,
+      material: { ambient: 0.60, diffuse: 0.65, shininess: 24, specularColor: [40, 140, 60] },
+      transitions: {
+        getElevation: { duration: 800, easing: t => t < 0.5 ? 2*t*t : -1+(4-2*t)*t },
+        getFillColor: { duration: 600 },
+      },
+      updateTriggers: {
+        getElevation: [currentMetric, elevMultiplier],
+        getFillColor: [currentMetric],
+      },
+    })];
   }
 
-  function updateLayers() {
-    deckOverlay.setProps({ layers: getLayers() });
-  }
+  function updateLayers() { deckOverlay.setProps({ layers: getLayers() }); }
 
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
   //  TOOLTIP
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
   const tooltip = document.getElementById('tooltip');
 
   function nearestCounty(lat, lng) {
@@ -821,88 +597,104 @@
     return best;
   }
 
-  function fmtMoney(n) { return '$' + Math.round(n).toLocaleString(); }
-  function fmtPop(n)   { return n >= 1e6 ? (n/1e6).toFixed(2)+'M' : Math.round(n/1000)+'K'; }
+  function fmtM(n) { return '$' + Math.round(n).toLocaleString(); }
 
   function handleHover({ object, x, y }) {
     if (!object) { tooltip.style.display = 'none'; return; }
-    const nc = nearestCounty(object.lat, object.lng);
+    const nc  = nearestCounty(object.lat, object.lng);
+    const dn  = object['d_' + currentMetric];
+    const pct = (0.5 + 0.5 * dn) * 100;
+    const sign = dn >= 0 ? '+' : '';
+    const devEl = document.getElementById('tt-dev');
 
-    document.getElementById('tt-name').textContent    = nc ? nc.name : 'US Wealth Surface';
-    document.getElementById('tt-locality').textContent = nc ? fmtPop(nc.population) + ' residents' : '—';
-    document.getElementById('tt-income').textContent  = nc ? fmtMoney(nc.medianIncome) : '—';
-    document.getElementById('tt-home').textContent    = nc ? fmtMoney(nc.medianHomeValue) : '—';
-    document.getElementById('tt-earner').textContent  = nc ? nc.highEarnerPct.toFixed(1) + '% of households' : '—';
-    document.getElementById('tt-score').textContent   = object.score.toFixed(1) + ' / 100';
-    document.getElementById('tt-bar').style.width     = object.score + '%';
+    document.getElementById('tt-name').textContent   = nc ? nc.name : '—';
+    document.getElementById('tt-income').textContent = nc ? fmtM(nc.medianIncome) : '—';
+    document.getElementById('tt-home').textContent   = nc ? fmtM(nc.medianHomeValue) : '—';
+    document.getElementById('tt-earner').textContent = nc ? nc.highEarnerPct.toFixed(1) + '% of HH' : '—';
+    devEl.textContent = sign + (dn * 100).toFixed(1) + ' pts ' + (dn >= 0 ? '▲ above' : '▼ below');
+    devEl.className = 'tt-val ' + (dn >= 0 ? 'tt-dev-positive' : 'tt-dev-negative');
 
-    const W = 220, H = 185, P = 14;
+    const bar = document.getElementById('tt-bar');
+    bar.style.width = pct.toFixed(1) + '%';
+    bar.style.background = dn >= 0
+      ? 'linear-gradient(to right, #50d28c, #0a6020)'
+      : 'linear-gradient(to right, #c83000, #f0d000)';
+
+    const W = 224, H = 178, P = 14;
     let tx = x + P, ty = y - H / 2;
     if (tx + W > window.innerWidth  - P) tx = x - W - P;
     if (ty < P)                          ty = P;
     if (ty + H > window.innerHeight - P) ty = window.innerHeight - H - P;
-
-    tooltip.style.left = tx + 'px';
-    tooltip.style.top  = ty + 'px';
+    tooltip.style.left = tx + 'px'; tooltip.style.top = ty + 'px';
     tooltip.style.display = 'block';
   }
 
   function handleClick({ object }) {
     if (!object) return;
-    map.flyTo({ center: [object.lng, object.lat], zoom: 8, pitch: 55, duration: 1500, essential: true });
+    map.flyTo({ center: [object.lng, object.lat], zoom: 8, pitch: 56, duration: 1500, essential: true });
   }
 
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
   //  CONTROLS
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
   document.querySelectorAll('.metric-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.metric-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       currentMetric = btn.dataset.metric;
-      currentGrid   = GRIDS[currentMetric];
-      document.getElementById('legend-metric').textContent = METRICS[currentMetric].label;
-      updateLayers();
+      document.getElementById('legend-metric').textContent = METRICS[currentMetric].label + ' — Deviation from Median';
+      updateStats(); updateLayers();
     });
   });
 
   const elevSlider = document.getElementById('elev-slider');
-  const elevValEl  = document.getElementById('elev-val');
   elevSlider.addEventListener('input', () => {
     elevMultiplier = parseInt(elevSlider.value);
-    elevValEl.textContent = elevSlider.value;
+    document.getElementById('elev-val').textContent = elevSlider.value;
     updateLayers();
   });
 
-  const opSlider  = document.getElementById('opacity-slider');
-  const opValEl   = document.getElementById('opacity-val');
+  const opSlider = document.getElementById('opacity-slider');
   opSlider.addEventListener('input', () => {
     colOpacity = parseInt(opSlider.value) / 100;
-    opValEl.textContent = opSlider.value;
+    document.getElementById('opacity-val').textContent = opSlider.value;
     updateLayers();
   });
 
-  // ═══════════════════════════════════════════════════════════════════════
-  //  STATS PANEL
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
+  //  STATS
+  // ═══════════════════════════════════════════════════════════════════
   function updateStats() {
-    const topCell = currentGrid.reduce((a, b) => b.score > a.score ? b : a, currentGrid[0]);
-    const nc      = nearestCounty(topCell.lat, topCell.lng);
-    document.getElementById('stat-cells').textContent   = currentGrid.length.toLocaleString();
+    const { cells, meta } = GRID;
+    const m = meta[currentMetric];
+    const fmt = METRICS[currentMetric].fmt;
+
+    // peak = highest devNorm cell, valley = lowest
+    let peak = cells[0], valley = cells[0];
+    for (const c of cells) {
+      if (c['d_' + currentMetric] > peak['d_'   + currentMetric]) peak   = c;
+      if (c['d_' + currentMetric] < valley['d_' + currentMetric]) valley = c;
+    }
+    const ncPeak   = nearestCounty(peak.lat,   peak.lng);
+    const ncValley = nearestCounty(valley.lat, valley.lng);
+
+    document.getElementById('stat-cells').textContent   = cells.length.toLocaleString();
     document.getElementById('stat-counties').textContent = COUNTIES.length;
-    document.getElementById('stat-peak').textContent    = nc ? nc.name.split('(')[0].trim() : '—';
+    document.getElementById('stat-median').textContent  = fmt(m.median);
+    document.getElementById('stat-peak').textContent    = ncPeak   ? ncPeak.name.split('(')[0].trim()   : '—';
+    document.getElementById('stat-valley').textContent  = ncValley ? ncValley.name.split('(')[0].trim() : '—';
   }
 
-  // ═══════════════════════════════════════════════════════════════════════
-  //  INIT — map loads first, then compute grids, then render
-  // ═══════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════
+  //  INIT
+  // ═══════════════════════════════════════════════════════════════════
   map.on('load', () => {
     setTimeout(() => {
-      precomputeGrids();
+      GRID = buildGrid();
       updateLayers();
       updateStats();
       document.getElementById('loading').style.display = 'none';
-    }, 80);
+    }, 60);
   });
 
   </script>
