@@ -34,6 +34,19 @@
     .metric-btn:hover { background: rgba(80,210,140,0.07); border-color: rgba(80,210,140,0.22); color: rgba(255,255,255,0.85); }
     .metric-btn.active { background: rgba(80,210,140,0.12); border-color: rgba(80,210,140,0.40); color: #50d28c; }
 
+    /* Billionaire toggle */
+    #btn-billionaires {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      background: rgba(255,200,0,0.04); border: 1px solid rgba(255,200,0,0.15);
+      color: rgba(255,200,80,0.65); padding: 8px 11px; border-radius: 7px;
+      font-size: 11.5px; cursor: pointer; text-align: left;
+      transition: all 0.14s; font-family: inherit;
+    }
+    #btn-billionaires:hover { background: rgba(255,200,0,0.09); border-color: rgba(255,200,0,0.35); color: rgba(255,220,80,0.95); }
+    #btn-billionaires.active { background: rgba(255,200,0,0.14); border-color: rgba(255,200,0,0.55); color: #ffd040; }
+    .btn-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,200,0,0.5); flex-shrink: 0; transition: background 0.14s; }
+    #btn-billionaires.active .btn-dot { background: #ffd040; box-shadow: 0 0 6px rgba(255,200,0,0.7); }
+
     .slider-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
     .slider-row label { font-size: 9px; color: rgba(255,255,255,0.28); letter-spacing: 1.4px; text-transform: uppercase; white-space: nowrap; min-width: 58px; }
     input[type=range] { flex: 1; -webkit-appearance: none; height: 3px; background: rgba(80,210,140,0.18); border-radius: 2px; outline: none; cursor: pointer; }
@@ -53,9 +66,9 @@
     .legend-gradient {
       width: 200px; height: 9px; border-radius: 5px;
       background: linear-gradient(to right,
-        rgb(155,10,10), rgb(205,55,0), rgb(235,120,0),
-        rgb(245,215,0), rgb(210,230,110),
-        rgb(110,210,60), rgb(30,165,50), rgb(10,115,35), rgb(5,60,18)
+        rgb(145,8,8), rgb(205,45,0), rgb(235,110,0),
+        rgb(245,210,0), rgb(205,225,105),
+        rgb(100,205,55), rgb(25,155,45), rgb(8,105,30), rgb(3,55,15)
       );
       margin-bottom: 5px;
     }
@@ -76,10 +89,12 @@
 
     /* Tooltip */
     #tooltip { position: absolute; pointer-events: none; display: none; background: rgba(5,5,13,0.97); border: 1px solid rgba(80,210,140,0.24); border-radius: 9px; padding: 12px 15px; min-width: 210px; box-shadow: 0 6px 28px rgba(0,0,0,0.55); z-index: 100; }
+    #tooltip.billionaire { border-color: rgba(255,200,0,0.40); }
     .tt-name { font-size: 12.5px; font-weight: 600; color: #fff; margin-bottom: 9px; line-height: 1.3; }
     .tt-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2.5px 0; }
     .tt-key { font-size: 10px; color: rgba(255,255,255,0.36); white-space: nowrap; }
     .tt-val { font-size: 11px; font-weight: 500; color: #50d28c; text-align: right; }
+    .tt-val-gold { font-size: 11px; font-weight: 600; color: #ffd040; text-align: right; }
     .tt-dev-positive { color: #50d28c; }
     .tt-dev-negative { color: #f05020; }
     .tt-bar-wrap { height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px; margin-top: 9px; overflow: hidden; }
@@ -110,11 +125,16 @@
     <button class="metric-btn" data-metric="highEarnerPct">High Earner Density ($200k+)</button>
     <button class="metric-btn" data-metric="medianHomeValue">Median Home Value</button>
     <hr class="divider">
+    <div class="section-label">Overlays</div>
+    <button id="btn-billionaires">
+      <span class="btn-dot"></span>Billionaires (Forbes 2024)
+    </button>
+    <hr class="divider">
     <div class="section-label">Elevation Scale</div>
     <div class="slider-row">
       <label>Height</label>
-      <input type="range" id="elev-slider" min="5" max="120" value="60">
-      <span class="slider-val" id="elev-val">60</span>
+      <input type="range" id="elev-slider" min="5" max="120" value="80">
+      <span class="slider-val" id="elev-val">80</span>
     </div>
     <hr class="divider">
     <div class="section-label">Opacity</div>
@@ -146,14 +166,14 @@
 
   <div id="tooltip">
     <div class="tt-name" id="tt-name"></div>
-    <div class="tt-row"><span class="tt-key">Median income</span><span class="tt-val" id="tt-income"></span></div>
-    <div class="tt-row"><span class="tt-key">Median home value</span><span class="tt-val" id="tt-home"></span></div>
-    <div class="tt-row"><span class="tt-key">High earners ($200k+)</span><span class="tt-val" id="tt-earner"></span></div>
-    <div class="tt-row"><span class="tt-key">vs. national median</span><span class="tt-val" id="tt-dev"></span></div>
+    <div class="tt-row"><span class="tt-key" id="tt-k1">Median income</span><span id="tt-v1" class="tt-val"></span></div>
+    <div class="tt-row"><span class="tt-key" id="tt-k2">Median home value</span><span id="tt-v2" class="tt-val"></span></div>
+    <div class="tt-row"><span class="tt-key" id="tt-k3">High earners ($200k+)</span><span id="tt-v3" class="tt-val"></span></div>
+    <div class="tt-row"><span class="tt-key" id="tt-k4">vs. national median</span><span class="tt-val" id="tt-dev"></span></div>
     <div class="tt-bar-wrap"><div class="tt-bar-fill" id="tt-bar"></div></div>
   </div>
 
-  <div id="attribution">Sources: US Census ACS 2022 · IRS SOI TY2022 · Zillow ZHVI 2024 | Map © CARTO · MapLibre</div>
+  <div id="attribution">Sources: US Census ACS 2022 · IRS SOI TY2022 · Zillow ZHVI 2024 · Forbes 2024 | Map © CARTO · MapLibre</div>
 
   <script src="https://unpkg.com/maplibre-gl@4/dist/maplibre-gl.js"></script>
   <script src="https://unpkg.com/deck.gl@9/dist.min.js"></script>
@@ -385,6 +405,109 @@
   ];
 
   // ═══════════════════════════════════════════════════════════════════
+  //  BILLIONAIRE DATA (Forbes 2024 estimates)
+  //  [name, lat, lng, netWorthBillions, sector]
+  // ═══════════════════════════════════════════════════════════════════
+  const BILLIONAIRES_RAW = [
+    // ── Pacific Northwest / Seattle ──
+    ["Jeff Bezos",              47.62,-122.24, 205, "Tech / Amazon"],
+    ["Bill Gates",              47.62,-122.23, 128, "Tech / Microsoft"],
+    ["Steve Ballmer",           47.56,-122.21, 121, "Tech / Microsoft"],
+    ["MacKenzie Scott",         47.63,-122.24,  38, "Philanthropy"],
+    // ── Silicon Valley / Bay Area ──
+    ["Mark Zuckerberg",         37.44,-122.16, 173, "Tech / Meta"],
+    ["Larry Ellison",           37.52,-122.24, 148, "Tech / Oracle"],
+    ["Larry Page",              37.43,-122.16, 112, "Tech / Google"],
+    ["Sergey Brin",             37.37,-122.07, 107, "Tech / Google"],
+    ["Jensen Huang",            37.33,-121.90,  94, "Tech / NVIDIA"],
+    ["Eric Schmidt",            37.47,-122.20,  22, "Tech / Google"],
+    ["Laurene Powell Jobs",     37.43,-122.16,  15, "Tech / Apple"],
+    ["Marc Benioff",            37.78,-122.42,  10, "Tech / Salesforce"],
+    ["Marc Andreessen",         37.47,-122.20,   7, "Venture Capital"],
+    ["Peter Thiel",             37.44,-122.16,   9, "Tech / Palantir"],
+    ["Elon Musk",               30.25, -97.82, 210, "Tech / Tesla / SpaceX"],  // Austin TX
+    // ── Oregon ──
+    ["Phil Knight",             45.55,-122.64,  41, "Apparel / Nike"],
+    // ── Texas ──
+    ["Michael Dell",            30.40, -97.74,  54, "Tech / Dell"],
+    ["Alice Walton",            32.72, -97.32,  75, "Retail / Walmart"],
+    ["Charles Koch",            37.69, -97.34,  59, "Energy / Koch Industries"],
+    ["Jeff Hildebrand",         29.75, -95.40,  14, "Energy"],
+    ["Richard Kinder",          29.76, -95.40,   8, "Energy / Kinder Morgan"],
+    ["Tilman Fertitta",         29.76, -95.42,   7, "Hospitality"],
+    // ── New York / New England ──
+    ["Michael Bloomberg",       40.79, -73.97,  96, "Finance / Media"],
+    ["Stephen Schwarzman",      40.77, -73.97,  39, "Finance / Blackstone"],
+    ["Len Blavatnik",           40.77, -73.96,  31, "Diversified / Access Industries"],
+    ["Carl Icahn",              40.79, -73.96,  18, "Finance / Activism"],
+    ["Bill Ackman",             40.77, -73.97,   9, "Finance / Pershing Square"],
+    ["Leon Black",              40.78, -73.97,  10, "Finance / Apollo"],
+    ["Israel Englander",        40.78, -73.96,   8, "Finance / Millennium"],
+    ["Dan Loeb",                40.77, -73.97,   5, "Finance / Third Point"],
+    ["Stanley Druckenmiller",   40.78, -73.96,   6, "Finance"],
+    ["Ken Langone",             40.78, -73.97,   5, "Retail / Home Depot"],
+    ["George Soros",            41.23, -73.72,   7, "Finance"],  // Katonah NY
+    ["Steve Cohen",             41.18, -73.42,  19, "Finance / SAC Capital"],  // Greenwich CT
+    ["Ray Dalio",               41.17, -73.42,  15, "Finance / Bridgewater"],  // Greenwich CT
+    ["John Paulson",            40.79, -73.96,   3, "Finance"],
+    // ── Florida ──
+    ["Ken Griffin",             25.77, -80.21,  41, "Finance / Citadel"],
+    ["Thomas Peterffy",         26.65, -80.35,  20, "Finance / Interactive Brokers"],
+    ["Miriam Adelson",          26.65, -80.35,  32, "Gaming / Las Vegas Sands"],
+    ["Micky Arison",            25.78, -80.20,  11, "Cruise / Carnival"],
+    ["Shahid Khan",             30.33, -81.66,  14, "Auto Parts / Jaguars"],
+    // ── Nebraska ──
+    ["Warren Buffett",          41.27, -95.96, 133, "Finance / Berkshire Hathaway"],
+    // ── Arkansas ──
+    ["Rob Walton",              36.37, -94.21,  81, "Retail / Walmart"],
+    ["Jim Walton",              36.37, -94.21,  80, "Retail / Walmart"],
+    ["Lukas Walton",            36.37, -94.21,  22, "Retail / Walmart"],
+    // ── Massachusetts / Boston ──
+    ["Abigail Johnson",         42.35, -71.06,  22, "Finance / Fidelity"],
+    ["Robert Kraft",            42.35, -71.06,   7, "Sports / Patriots"],
+    ["Jim Davis",               42.35, -71.06,   9, "Apparel / New Balance"],
+    // ── North Carolina ──
+    ["Jim Goodnight",           35.79, -78.78,   8, "Software / SAS Institute"],
+    // ── Colorado ──
+    ["Stan Kroenke",            39.23,-106.95,  13, "Sports / Real Estate"],  // Aspen
+    ["John Malone",             39.46,-105.07,   7, "Media / Liberty Media"],
+    ["Philip Anschutz",         39.76,-104.88,   9, "Diversified"],
+    ["Robert F. Smith",         39.76,-104.88,   8, "Finance / Vista Equity"],
+    // ── Pennsylvania ──
+    ["Jeff Yass",               40.04, -75.37,  28, "Finance / Susquehanna"],
+    // ── Virginia / DC ──
+    ["Jacqueline Mars",         38.93, -77.18,  35, "Food / Mars Inc."],
+    ["John Mars",               38.93, -77.18,  35, "Food / Mars Inc."],
+    // ── Georgia ──
+    ["Jim Kennedy",             33.87, -84.47,  10, "Media / Cox Enterprises"],
+    // ── Tennessee ──
+    ["Thomas Frist Jr.",        36.17, -86.78,  21, "Healthcare / HCA"],
+    // ── Michigan ──
+    ["Hank Meijer",             42.96, -85.65,   8, "Retail / Meijer"],
+    ["Doug Meijer",             42.96, -85.65,   7, "Retail / Meijer"],
+    ["Dan Gilbert",             42.33, -83.04,  22, "Finance / Quicken Loans"],
+    // ── Wisconsin ──
+    ["John Menard Jr.",         44.81, -91.50,  13, "Retail / Menards"],  // Eau Claire WI
+    // ── Minnesota ──
+    ["Whitney MacMillan",       44.97, -93.38,   5, "Food / Cargill"],
+    // ── Ohio ──
+    ["Les Wexner",              40.09, -82.87,   7, "Retail / L Brands"],
+    // ── California (SoCal) ──
+    ["Patrick Soon-Shiong",     34.05,-118.44,   9, "Biotech / NantHealth"],
+    ["David Geffen",            34.06,-118.45,   8, "Entertainment"],
+    ["Eli Broad",               34.06,-118.44,   7, "Finance / Art"],
+    // ── Nevada ──
+    ["Steve Wynn",              36.17,-115.14,   4, "Gaming / Wynn Resorts"],
+    // ── Wyoming ──
+    ["Dennis Washington",       43.50,-110.77,   8, "Mining / Construction"],
+  ];
+
+  // Process billionaires
+  const BILLIONAIRES = BILLIONAIRES_RAW.map(([name, lat, lng, netWorthBillions, sector]) =>
+    ({ name, lat, lng, netWorthBillions, sector, _type: 'billionaire' })
+  );
+
+  // ═══════════════════════════════════════════════════════════════════
   //  PROCESS COUNTIES
   // ═══════════════════════════════════════════════════════════════════
   const COUNTIES = RAW.map(([name, lat, lng, popK, medianIncome, highEarnerPct, medianHomeValue]) => {
@@ -400,58 +523,110 @@
   //  METRIC CONFIG
   // ═══════════════════════════════════════════════════════════════════
   const METRICS = {
-    wealthScore:     { label: 'Composite Wealth Score',        max: 100,     fmt: v => v.toFixed(1) + ' / 100' },
-    medianIncome:    { label: 'Median Household Income',       max: 160000,  fmt: v => '$' + Math.round(v).toLocaleString() },
-    highEarnerPct:   { label: 'High Earner Density ($200k+)',  max: 30,      fmt: v => v.toFixed(2) + '%' },
-    medianHomeValue: { label: 'Median Home Value',             max: 2500000, fmt: v => '$' + Math.round(v).toLocaleString() },
+    wealthScore:     { label: 'Composite Wealth Score',        fmt: v => v.toFixed(1) + ' / 100' },
+    medianIncome:    { label: 'Median Household Income',       fmt: v => '$' + Math.round(v).toLocaleString() },
+    highEarnerPct:   { label: 'High Earner Density ($200k+)',  fmt: v => v.toFixed(2) + '%' },
+    medianHomeValue: { label: 'Median Home Value',             fmt: v => '$' + Math.round(v).toLocaleString() },
   };
   const METRIC_KEYS = Object.keys(METRICS);
 
   // ═══════════════════════════════════════════════════════════════════
   //  STATE
   // ═══════════════════════════════════════════════════════════════════
-  let currentMetric  = 'wealthScore';
-  let elevMultiplier = 60;
-  let colOpacity     = 0.90;
-  let GRID = null;  // { cells, meta }
+  let currentMetric    = 'wealthScore';
+  let elevMultiplier   = 80;
+  let colOpacity       = 0.90;
+  let showBillionaires = false;
+  let GRID = null;    // { cells, meta }
+  let bgPeakElev = 0; // maximum background surface elevation (for billionaire scaling)
 
   // ═══════════════════════════════════════════════════════════════════
-  //  GAUSSIAN SURFACE — single pass, all metrics
-  //
-  //  Each county casts a Gaussian "hill" (or "pit" for poor counties).
-  //  sigma scales with sqrt(population) so large metros have wide influence.
-  //  We compute weighted-average metric values per grid cell, then derive
-  //  deviation from the surface median for bidirectional Z encoding.
+  //  OCEAN / LAKE MASK
+  //  Returns true if the coordinate is over water and should be excluded.
   // ═══════════════════════════════════════════════════════════════════
-  const GRID_STEP = 0.15;       // ~15km spacing
+  function isOceanOrLake(lat, lng) {
+    // ── Great Lakes ──
+    // Lake Superior
+    if (lat > 46.4 && lat < 49.0 && lng > -92.2 && lng < -84.2) return true;
+    // Lake Michigan (narrow north-south body)
+    if (lat > 43.8 && lat < 46.1 && lng > -87.7 && lng < -84.7) return true;
+    if (lat > 41.6 && lat < 43.9 && lng > -87.6 && lng < -86.3) return true;
+    // Lake Huron
+    if (lat > 43.8 && lat < 46.2 && lng > -84.2 && lng < -79.8) return true;
+    // Lake Erie
+    if (lat > 41.3 && lat < 43.0 && lng > -83.5 && lng < -78.8) return true;
+    // Lake Ontario
+    if (lat > 43.2 && lat < 44.4 && lng > -79.6 && lng < -75.7) return true;
+
+    // ── Gulf of Mexico ──
+    // Below the Florida Keys
+    if (lat < 24.6) return true;
+    // SW Florida / Gulf inset
+    if (lat < 26.0 && lng < -81.2) return true;
+    // Gulf off South Texas coast
+    if (lat < 27.5 && lng < -96.5) return true;
+    // Gulf of Mexico (open water south of TX/LA)
+    if (lat < 28.5 && lng < -94.0 && lng > -97.5) return true;
+    if (lat < 29.2 && lng < -91.5 && lng > -94.5) return true;
+    if (lat < 29.8 && lng < -89.0 && lng > -91.8) return true;
+    // Eastern Gulf / Florida panhandle coast
+    if (lat < 29.5 && lng < -86.5 && lng > -89.5) return true;
+
+    // ── Pacific Ocean ──
+    // The continental coast runs west of our grid; for cells that sneak west:
+    if (lat > 46.0 && lng < -124.3) return true;  // WA coast
+    if (lat > 42.0 && lat <= 46.0 && lng < -124.2) return true;  // OR coast
+    if (lat > 37.5 && lat <= 42.0 && lng < -124.1) return true;  // N CA
+    if (lat > 34.4 && lat <= 37.5 && lng < -122.5) return true;  // Central CA
+    if (lat > 32.5 && lat <= 34.4 && lng < -120.0) return true;  // S CA / Channel Islands region
+
+    // ── Atlantic Ocean ──
+    // Cape Cod peninsula — cells east of Cape Cod are ocean
+    if (lat > 41.5 && lat < 42.3 && lng > -70.2) return true;
+    // Nantucket/Martha's Vineyard gaps (keep the islands, mask surrounding ocean)
+    // Atlantic off NC/SC/GA coast
+    if (lat > 31.0 && lat < 36.0 && lng > -75.5) return true;
+    if (lat > 36.0 && lat < 38.0 && lng > -74.5) return true;
+    if (lat > 38.0 && lat < 40.5 && lng > -73.8) return true;
+    if (lat > 40.5 && lat < 42.0 && lng > -71.6) return true;
+    if (lat > 42.0 && lat < 44.5 && lng > -70.0) return true;
+    if (lat > 44.5 && lng > -67.0) return true;  // Downeast Maine coast
+
+    return false;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  GAUSSIAN SURFACE
+  // ═══════════════════════════════════════════════════════════════════
+  const GRID_STEP  = 0.15;
   const LAT_MIN = 24.4, LAT_MAX = 49.4;
   const LNG_MIN = -124.8, LNG_MAX = -66.9;
-  const ELEV_FACTOR = 1200;     // meters per unit at elevMultiplier=1
+  const ELEV_FACTOR = 1500;   // meters per unit at elevMultiplier=1
 
   function countyS(c) {
     return Math.max(0.28, Math.min(2.8, 0.28 + Math.sqrt(c.population / 1e6) * 0.95));
   }
 
   function buildGrid() {
-    // 1. Allocate flat arrays for speed
+    // 1. Enumerate candidate cell positions, skip water
     const lats = [], lngs = [];
     for (let lat = LAT_MIN; lat <= LAT_MAX; lat += GRID_STEP) {
       for (let lng = LNG_MIN; lng <= LNG_MAX; lng += GRID_STEP) {
-        lats.push(lat); lngs.push(lng);
+        if (!isOceanOrLake(lat, lng)) { lats.push(lat); lngs.push(lng); }
       }
     }
     const N = lats.length;
-    const W  = new Float64Array(N);  // total Gaussian weight
-    const sW = new Float64Array(N);  // wealthScore weighted sum
-    const sI = new Float64Array(N);  // medianIncome weighted sum
-    const sE = new Float64Array(N);  // highEarnerPct weighted sum
-    const sH = new Float64Array(N);  // medianHomeValue weighted sum
+    const W  = new Float64Array(N);
+    const sW = new Float64Array(N);
+    const sI = new Float64Array(N);
+    const sE = new Float64Array(N);
+    const sH = new Float64Array(N);
 
-    // 2. For each county, scatter Gaussian onto nearby cells
+    // 2. Scatter Gaussian per county onto nearby land cells
     for (const c of COUNTIES) {
-      const s  = countyS(c);
-      const cut = 4.5 * s;
-      const cut2 = cut * cut;
+      const s     = countyS(c);
+      const cut   = 4.5 * s;
+      const cut2  = cut * cut;
       const inv2s2 = 1.0 / (2 * s * s);
 
       for (let i = 0; i < N; i++) {
@@ -469,7 +644,7 @@
       }
     }
 
-    // 3. Collect cells with data, compute weighted averages
+    // 3. Collect cells with meaningful data
     const cells = [];
     for (let i = 0; i < N; i++) {
       if (W[i] < 0.15) continue;
@@ -482,21 +657,30 @@
       });
     }
 
-    // 4. Compute median and max absolute deviation per metric
+    // 4. Normalize using 85th-percentile absolute deviation (robust to outliers)
+    //    Then apply power curve to amplify mid-range visual contrast.
     const meta = {};
     for (const m of METRIC_KEYS) {
       const vals = cells.map(c => c[m]).sort((a, b) => a - b);
       const median = vals[Math.floor(vals.length / 2)];
-      let maxAbs = 0;
-      for (const v of vals) { const a = Math.abs(v - median); if (a > maxAbs) maxAbs = a; }
-      meta[m] = { median, maxAbs };
+
+      // 85th-percentile absolute deviation: most cells land in [-1, +1];
+      // extreme outliers (Aspen, Silicon Valley) clamp to ±1.
+      const absDevs = vals.map(v => Math.abs(v - median)).sort((a, b) => a - b);
+      const p85 = absDevs[Math.floor(absDevs.length * 0.85)] || 1;
+
+      meta[m] = { median, p85 };
     }
 
-    // 5. Pre-bake devNorm per cell per metric  → avoids per-frame division
+    // 5. Pre-bake devNorm with power-curve amplification
     for (const c of cells) {
       for (const m of METRIC_KEYS) {
-        const { median, maxAbs } = meta[m];
-        c['d_' + m] = maxAbs > 0 ? Math.max(-1, Math.min(1, (c[m] - median) / maxAbs)) : 0;
+        const { median, p85 } = meta[m];
+        const raw = p85 > 0 ? (c[m] - median) / p85 : 0;
+        // Power curve with exponent < 1 stretches values toward ±1,
+        // making visual differences between localities more dramatic.
+        const amp = Math.sign(raw) * Math.pow(Math.abs(raw), 0.65);
+        c['d_' + m] = Math.max(-1, Math.min(1, amp));
       }
     }
 
@@ -511,8 +695,8 @@
   // ═══════════════════════════════════════════════════════════════════
   const CSTOPS = [
     [-1.00, [145,  8,  8, 240]],
-    [-0.70, [200, 45,  0, 228]],
-    [-0.40, [230,110,  0, 215]],
+    [-0.70, [205, 45,  0, 228]],
+    [-0.40, [235,110,  0, 215]],
     [-0.12, [245,210,  0, 200]],
     [ 0.00, [205,225,105, 192]],
     [ 0.12, [100,205, 55, 200]],
@@ -532,11 +716,30 @@
   }
 
   function getElevation(d) {
-    // devNorm -1 → elevation ~0 (valley at map surface)
-    // devNorm  0 → elevation = 0.5 * elevMultiplier * ELEV_FACTOR  (median plane)
-    // devNorm +1 → elevation = elevMultiplier * ELEV_FACTOR         (peak)
     const dn = d['d_' + currentMetric];
+    // valley at 0, median at half, peak at full
     return (0.5 + 0.5 * dn) * elevMultiplier * ELEV_FACTOR;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  BILLIONAIRE COLOR & ELEVATION
+  //  Gold → white gradient by log net worth.
+  //  Elevation towers above the surface peak using log10(netWorth).
+  // ═══════════════════════════════════════════════════════════════════
+  function billionaireColor(nwB) {
+    // log scale: $1B → 0, $10B → 1, $100B → 2, $200B → 2.3
+    const t = Math.min(1, Math.log10(nwB) / 2.3);
+    // gold (255,200,20) → bright white-gold (255,250,200)
+    const r = Math.round(255);
+    const g = Math.round(200 + t * 50);
+    const b = Math.round(20  + t * 180);
+    return [r, g, b, 230];
+  }
+
+  function getBillionaireElevation(d) {
+    // Start above the surface peak; scale log10 of net worth above that
+    const logScale = Math.log10(d.netWorthBillions + 1);  // 0 → ~2.35
+    return bgPeakElev + logScale * elevMultiplier * ELEV_FACTOR * 0.9;
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -553,11 +756,11 @@
   map.addControl(deckOverlay);
 
   function getLayers() {
-    return [new deck.ColumnLayer({
+    const layers = [new deck.ColumnLayer({
       id: 'wealth-surface',
       data: GRID.cells,
-      diskResolution: 16,   // smooth circle — no hex look
-      radius: 3800,         // 3.8km — point matrix with visible gaps at national zoom
+      diskResolution: 16,
+      radius: 3800,
       extruded: true,
       elevationScale: 1,
       getPosition:  d => [d.lng, d.lat],
@@ -579,12 +782,45 @@
         getFillColor: [currentMetric],
       },
     })];
+
+    if (showBillionaires) {
+      layers.push(new deck.ColumnLayer({
+        id: 'billionaires',
+        data: BILLIONAIRES,
+        diskResolution: 8,
+        radius: 2800,
+        extruded: true,
+        elevationScale: 1,
+        getPosition:  d => [d.lng, d.lat],
+        getElevation: getBillionaireElevation,
+        getFillColor: d => billionaireColor(d.netWorthBillions),
+        getLineColor: [255, 220, 60, 120],
+        lineWidthMinPixels: 0,
+        opacity: 0.92,
+        pickable: true,
+        onHover: handleHoverBillionaire,
+        onClick: handleClick,
+        material: { ambient: 0.80, diffuse: 0.70, shininess: 60, specularColor: [255, 220, 80] },
+        transitions: {
+          getElevation: { duration: 600 },
+        },
+        updateTriggers: {
+          getElevation: [elevMultiplier],
+        },
+      }));
+    }
+
+    return layers;
   }
 
-  function updateLayers() { deckOverlay.setProps({ layers: getLayers() }); }
+  function updateLayers() {
+    // Recompute background peak each time (elevation depends on elevMultiplier)
+    bgPeakElev = elevMultiplier * ELEV_FACTOR;
+    deckOverlay.setProps({ layers: getLayers() });
+  }
 
   // ═══════════════════════════════════════════════════════════════════
-  //  TOOLTIP
+  //  TOOLTIP — wealth surface
   // ═══════════════════════════════════════════════════════════════════
   const tooltip = document.getElementById('tooltip');
 
@@ -599,18 +835,38 @@
 
   function fmtM(n) { return '$' + Math.round(n).toLocaleString(); }
 
+  function positionTooltip(x, y, W, H) {
+    const P = 14;
+    let tx = x + P, ty = y - H / 2;
+    if (tx + W > window.innerWidth  - P) tx = x - W - P;
+    if (ty < P)                          ty = P;
+    if (ty + H > window.innerHeight - P) ty = window.innerHeight - H - P;
+    tooltip.style.left = tx + 'px'; tooltip.style.top = ty + 'px';
+  }
+
   function handleHover({ object, x, y }) {
     if (!object) { tooltip.style.display = 'none'; return; }
+    // Ignore if billionaire layer also fired (it has its own handler)
+    if (object._type === 'billionaire') return;
+
+    tooltip.classList.remove('billionaire');
     const nc  = nearestCounty(object.lat, object.lng);
     const dn  = object['d_' + currentMetric];
     const pct = (0.5 + 0.5 * dn) * 100;
     const sign = dn >= 0 ? '+' : '';
-    const devEl = document.getElementById('tt-dev');
 
-    document.getElementById('tt-name').textContent   = nc ? nc.name : '—';
-    document.getElementById('tt-income').textContent = nc ? fmtM(nc.medianIncome) : '—';
-    document.getElementById('tt-home').textContent   = nc ? fmtM(nc.medianHomeValue) : '—';
-    document.getElementById('tt-earner').textContent = nc ? nc.highEarnerPct.toFixed(1) + '% of HH' : '—';
+    document.getElementById('tt-name').textContent  = nc ? nc.name : '—';
+    document.getElementById('tt-k1').textContent    = 'Median income';
+    document.getElementById('tt-v1').textContent    = nc ? fmtM(nc.medianIncome) : '—';
+    document.getElementById('tt-v1').className      = 'tt-val';
+    document.getElementById('tt-k2').textContent    = 'Median home value';
+    document.getElementById('tt-v2').textContent    = nc ? fmtM(nc.medianHomeValue) : '—';
+    document.getElementById('tt-v2').className      = 'tt-val';
+    document.getElementById('tt-k3').textContent    = 'High earners ($200k+)';
+    document.getElementById('tt-v3').textContent    = nc ? nc.highEarnerPct.toFixed(1) + '% of HH' : '—';
+    document.getElementById('tt-v3').className      = 'tt-val';
+
+    const devEl = document.getElementById('tt-dev');
     devEl.textContent = sign + (dn * 100).toFixed(1) + ' pts ' + (dn >= 0 ? '▲ above' : '▼ below');
     devEl.className = 'tt-val ' + (dn >= 0 ? 'tt-dev-positive' : 'tt-dev-negative');
 
@@ -620,12 +876,39 @@
       ? 'linear-gradient(to right, #50d28c, #0a6020)'
       : 'linear-gradient(to right, #c83000, #f0d000)';
 
-    const W = 224, H = 178, P = 14;
-    let tx = x + P, ty = y - H / 2;
-    if (tx + W > window.innerWidth  - P) tx = x - W - P;
-    if (ty < P)                          ty = P;
-    if (ty + H > window.innerHeight - P) ty = window.innerHeight - H - P;
-    tooltip.style.left = tx + 'px'; tooltip.style.top = ty + 'px';
+    positionTooltip(x, y, 224, 178);
+    tooltip.style.display = 'block';
+  }
+
+  // ═══════════════════════════════════════════════════════════════════
+  //  TOOLTIP — billionaire layer
+  // ═══════════════════════════════════════════════════════════════════
+  function handleHoverBillionaire({ object, x, y }) {
+    if (!object) { tooltip.style.display = 'none'; return; }
+
+    tooltip.classList.add('billionaire');
+    const nwB = object.netWorthBillions;
+
+    document.getElementById('tt-name').textContent  = '★ ' + object.name;
+    document.getElementById('tt-k1').textContent    = 'Net worth';
+    document.getElementById('tt-v1').textContent    = '$' + nwB.toLocaleString() + 'B';
+    document.getElementById('tt-v1').className      = 'tt-val-gold';
+    document.getElementById('tt-k2').textContent    = 'Sector';
+    document.getElementById('tt-v2').textContent    = object.sector;
+    document.getElementById('tt-v2').className      = 'tt-val';
+    document.getElementById('tt-k3').textContent    = 'Forbes rank (approx)';
+    const rank = BILLIONAIRES.filter(b => b.netWorthBillions > nwB).length + 1;
+    document.getElementById('tt-v3').textContent    = '#' + rank + ' in US';
+    document.getElementById('tt-v3').className      = 'tt-val';
+
+    const devEl = document.getElementById('tt-dev');
+    devEl.textContent = '';
+    const logPct = Math.min(100, (Math.log10(nwB + 1) / 2.35) * 100);
+    const bar = document.getElementById('tt-bar');
+    bar.style.width = logPct.toFixed(1) + '%';
+    bar.style.background = 'linear-gradient(to right, #ffd040, #fff8c0)';
+
+    positionTooltip(x, y, 224, 155);
     tooltip.style.display = 'block';
   }
 
@@ -645,6 +928,12 @@
       document.getElementById('legend-metric').textContent = METRICS[currentMetric].label + ' — Deviation from Median';
       updateStats(); updateLayers();
     });
+  });
+
+  document.getElementById('btn-billionaires').addEventListener('click', function() {
+    showBillionaires = !showBillionaires;
+    this.classList.toggle('active', showBillionaires);
+    updateLayers();
   });
 
   const elevSlider = document.getElementById('elev-slider');
@@ -669,7 +958,6 @@
     const m = meta[currentMetric];
     const fmt = METRICS[currentMetric].fmt;
 
-    // peak = highest devNorm cell, valley = lowest
     let peak = cells[0], valley = cells[0];
     for (const c of cells) {
       if (c['d_' + currentMetric] > peak['d_'   + currentMetric]) peak   = c;
@@ -678,11 +966,11 @@
     const ncPeak   = nearestCounty(peak.lat,   peak.lng);
     const ncValley = nearestCounty(valley.lat, valley.lng);
 
-    document.getElementById('stat-cells').textContent   = cells.length.toLocaleString();
+    document.getElementById('stat-cells').textContent    = cells.length.toLocaleString();
     document.getElementById('stat-counties').textContent = COUNTIES.length;
-    document.getElementById('stat-median').textContent  = fmt(m.median);
-    document.getElementById('stat-peak').textContent    = ncPeak   ? ncPeak.name.split('(')[0].trim()   : '—';
-    document.getElementById('stat-valley').textContent  = ncValley ? ncValley.name.split('(')[0].trim() : '—';
+    document.getElementById('stat-median').textContent   = fmt(m.median);
+    document.getElementById('stat-peak').textContent     = ncPeak   ? ncPeak.name.split('(')[0].trim()   : '—';
+    document.getElementById('stat-valley').textContent   = ncValley ? ncValley.name.split('(')[0].trim() : '—';
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -691,6 +979,7 @@
   map.on('load', () => {
     setTimeout(() => {
       GRID = buildGrid();
+      bgPeakElev = elevMultiplier * ELEV_FACTOR;
       updateLayers();
       updateStats();
       document.getElementById('loading').style.display = 'none';
