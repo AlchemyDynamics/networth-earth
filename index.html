@@ -140,7 +140,7 @@
     <div class="section-label">Opacity</div>
     <div class="slider-row">
       <label>Alpha</label>
-      <input type="range" id="opacity-slider" min="20" max="100" value="90">
+      <input type="range" id="opacity-slider" min="5" max="100" value="45">
       <span class="slider-val" id="opacity-val">90</span>
     </div>
   </div>
@@ -535,7 +535,7 @@
   // ═══════════════════════════════════════════════════════════════════
   let currentMetric    = 'wealthScore';
   let elevMultiplier   = 80;
-  let colOpacity       = 0.90;
+  let colOpacity       = 0.45;
   let showBillionaires = false;
   let GRID = null;    // { cells, meta }
   let bgPeakElev = 0; // maximum background surface elevation (for billionaire scaling)
@@ -753,6 +753,7 @@
     container: 'map',
     style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
     center: [-98.5, 38.8], zoom: 3.85, pitch: 52, bearing: -3, antialias: true,
+    maxPitch: 85,
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
 
@@ -764,7 +765,7 @@
       id: 'wealth-surface',
       data: GRID.cells,
       diskResolution: 16,
-      radius: 3800,
+      radius: 1900,
       extruded: true,
       elevationScale: 1,
       getPosition:  d => [d.lng, d.lat],
