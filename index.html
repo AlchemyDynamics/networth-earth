@@ -602,6 +602,7 @@
   const LAT_MIN = 24.4, LAT_MAX = 49.4;
   const LNG_MIN = -124.8, LNG_MAX = -66.9;
   const ELEV_FACTOR = 1500;   // meters per unit at elevMultiplier=1
+  const ELEV_FLOOR  = 0.12;   // deepest valley = 12% of max height (visible above basemap)
 
   function countyS(c) {
     return Math.max(0.28, Math.min(2.8, 0.28 + Math.sqrt(c.population / 1e6) * 0.95));
@@ -717,8 +718,11 @@
 
   function getElevation(d) {
     const dn = d['d_' + currentMetric];
-    // valley at 0, median at half, peak at full
-    return (0.5 + 0.5 * dn) * elevMultiplier * ELEV_FACTOR;
+    // Maps devNorm [-1, +1] → [ELEV_FLOOR, 1.0] of max height.
+    // Deep valleys sit at ELEV_FLOOR (visibly above the basemap) while
+    // peaks stay at full height — color still distinguishes the extremes.
+    const t = ELEV_FLOOR + (1 - ELEV_FLOOR) * (0.5 + 0.5 * dn);
+    return t * elevMultiplier * ELEV_FACTOR;
   }
 
   // ═══════════════════════════════════════════════════════════════════
